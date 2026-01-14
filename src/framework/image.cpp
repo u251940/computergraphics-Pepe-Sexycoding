@@ -356,6 +356,31 @@ void Image::DrawLineDDA(int x0, int y0, int x1, int y1, const Color& c0){
 	}
 }
 
+//Draw rectangle and fill it
+void Image::DrawRect(int x, int y, int w, int h, const Color& borderColor, int borderWidth, bool isFilled, const Color& fillColor){
+	//Drawing boundarie lines
+	
+	for (int i = 0; i < borderWidth; i++){
+		//First vertical line
+		DrawLineDDA(x + i, y, x + i, y + h, borderColor);
+		//First horizontal line
+		DrawLineDDA(x, y + i, x + w, y + i, borderColor);
+		//Second vertical line
+		DrawLineDDA(x + w - i, y, x + w - i, y + h, borderColor);
+		//Second horizontal line
+		DrawLineDDA(x, y + h - i, x + w, y + h - i, borderColor);
+		}
+
+
+	if(isFilled){
+		for(int x1 = x + borderWidth; x1 <= x + w - borderWidth; x++){
+			for(int y1 = y + borderWidth; y1 <= y + h - borderWidth; y++){
+				SetPixel(x1, y1, fillColor);
+			}
+		}
+	}
+}
+
 #ifndef IGNORE_LAMBDAS
 
 // You can apply and algorithm for two images and store the result in the first one
