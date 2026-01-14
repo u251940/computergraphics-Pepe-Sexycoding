@@ -326,6 +326,36 @@ bool Image::SaveTGA(const char* filename)
 	return true;
 }
 
+//Draw line function
+void Image::DrawLineDDA(int x0, int y0, int x1, int y1, const Color& c0){
+
+	int dx = x1 - x0;
+	int dy = y1 - y0;
+
+	//Calculate the maximum difference, to make sure code isn't undersampling
+	int steps = std::max(std::abs(dx), std::abs(dy));
+
+	//Avoid division by 0 when dx = 0
+	if (steps == 0){
+		SetPixel(x0, y0, c0);
+		return;
+	}
+
+	//Calculating the increase per step of x and y
+	float xInc = dx / (float)steps;
+	float yInc = dy / (float)steps;
+
+	float x = (float)x0;
+	float y = (float)y0;
+
+	//Sampling for each pixel until arriving to endpoint
+	for (int i = 0; i <= steps; ++i){
+		SetPixel((int)std::round(x), (int)std::round(y), c0);
+			x += xInc;
+			y += yInc;
+	}
+}
+
 #ifndef IGNORE_LAMBDAS
 
 // You can apply and algorithm for two images and store the result in the first one
