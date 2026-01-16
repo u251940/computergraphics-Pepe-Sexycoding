@@ -91,6 +91,9 @@ public:
 			pixels[pos] = callback(pixels[pos]);
 		return *this;
 	}
+
+	void DrawLineDDA(int x0, int y0, int x1, int y1, const Color& c0);
+	void DrawRect(int x, int y, int w, int h, const Color& borderColor, int borderWidth, bool isFilled, const Color& fillColor);
 	#endif
 };
 

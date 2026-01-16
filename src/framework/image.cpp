@@ -326,6 +326,61 @@ bool Image::SaveTGA(const char* filename)
 	return true;
 }
 
+//Draw line function
+void Image::DrawLineDDA(int x0, int y0, int x1, int y1, const Color& c0){
+
+	int dx = x1 - x0;
+	int dy = y1 - y0;
+
+	//Calculate the maximum difference, to make sure code isn't undersampling
+	int steps = std::max(std::abs(dx), std::abs(dy));
+
+	//Avoid division by 0 when dx = 0
+	if (steps == 0){
+		SetPixel(x0, y0, c0);
+		return;
+	}
+
+	//Calculating the increase per step of x and y
+	float xInc = dx / (float)steps;
+	float yInc = dy / (float)steps;
+
+	float x = (float)x0;
+	float y = (float)y0;
+
+	//Sampling for each pixel until arriving to endpoint
+	for (int i = 0; i <= steps; ++i){
+		SetPixel((int)std::round(x), (int)std::round(y), c0);
+			x += xInc;
+			y += yInc;
+	}
+}
+
+//Draw rectangle and fill it
+void Image::DrawRect(int x, int y, int w, int h, const Color& borderColor, int borderWidth, bool isFilled, const Color& fillColor){
+	//Drawing boundarie lines
+	
+	for (int i = 0; i < borderWidth; i++){
+		//First vertical line
+		DrawLineDDA(x + i, y, x + i, y + h, borderColor);
+		//First horizontal line
+		DrawLineDDA(x, y + i, x + w, y + i, borderColor);
+		//Second vertical line
+		DrawLineDDA(x + w - i, y, x + w - i, y + h, borderColor);
+		//Second horizontal line
+		DrawLineDDA(x, y + h - i, x + w, y + h - i, borderColor);
+		}
+
+
+	if(isFilled){
+		for(int x1 = x + borderWidth; x1 <= x + w - borderWidth; x++){
+			for(int y1 = y + borderWidth; y1 <= y + h - borderWidth; y++){
+				SetPixel(x1, y1, fillColor);
+			}
+		}
+	}
+}
+
 #ifndef IGNORE_LAMBDAS
 
 // You can apply and algorithm for two images and store the result in the first one
