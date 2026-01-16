@@ -32,7 +32,8 @@ void Application::Init(void)
 void Application::Render(void)
 {
 	// ...
-
+    framebuffer.DrawLineDDA(0, 0, 1000, 1000, Color::GREEN);
+    framebuffer.DrawRect(20, 10, 100, 100, Color::RED, 3, true, Color::RED);
 	framebuffer.Render();
 }
 

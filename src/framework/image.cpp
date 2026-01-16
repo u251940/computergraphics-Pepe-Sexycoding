@@ -360,16 +360,17 @@ void Image::DrawLineDDA(int x0, int y0, int x1, int y1, const Color& c0){
 void Image::DrawRect(int x, int y, int w, int h, const Color& borderColor, int borderWidth, bool isFilled, const Color& fillColor){
 	//Drawing boundarie lines
 	
-	for (int i = 0; i < borderWidth; i++){
-		//First vertical line
-		DrawLineDDA(x + i, y, x + i, y + h, borderColor);
-		//First horizontal line
-		DrawLineDDA(x, y + i, x + w, y + i, borderColor);
-		//Second vertical line
-		DrawLineDDA(x + w - i, y, x + w - i, y + h, borderColor);
-		//Second horizontal line
-		DrawLineDDA(x, y + h - i, x + w, y + h - i, borderColor);
-		}
+    for(int i = x; i < x + w; i++){
+        for(int j = y - borderWidth; j < y + borderWidth; j++){
+            SetPixel(i, j, borderColor);
+        }
+    }
+    
+    for(int i = y; i < y + h; i++){
+        for(int j = x - borderWidth; j < x + borderWidth; j++){
+            SetPixel(i, j, borderColor);
+        }
+    }
 
 
 	if(isFilled){
