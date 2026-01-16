@@ -363,14 +363,18 @@ void Image::DrawRect(int x, int y, int w, int h, const Color& borderColor, int b
     for(int i = x; i < x + w; i++){
         for(int j = y - borderWidth; j < y + borderWidth; j++){
             SetPixel(i, j, borderColor);
+            SetPixel(i, j + h, borderColor);
         }
     }
     
     for(int i = y; i < y + h; i++){
         for(int j = x - borderWidth; j < x + borderWidth; j++){
-            SetPixel(i, j, borderColor);
+            SetPixel(j, i, borderColor);
+            SetPixel(j + w, i, borderColor);
         }
     }
+    
+    
 
 
 	if(isFilled == true){
@@ -382,13 +386,13 @@ void Image::DrawRect(int x, int y, int w, int h, const Color& borderColor, int b
 	}
 }
 
-void Image::ScanLineDDA(int x0, int y0, int x1, int y1, std::vector<Cell>& table) {
+/*void Image::ScanLineDDA(int x0, int y0, int x1, int y1, std::vector<Cell>& table) {
 	for (int y = 0; y < height; y++) {
 		for (int x = 0; x < width; x++) {
 
 		};
 	};
-};
+};*/
 
 void Image::DrawTriangle(const Vector2& p0, const Vector2& p1, const Vector2& p2, const Color& borderColor, bool isFilled, const Color& fillColor) {
 	//First draw the edges of the triangle

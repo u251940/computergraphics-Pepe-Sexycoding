@@ -33,7 +33,7 @@ void Application::Render(void)
 {
 	// ...
 	framebuffer.DrawLineDDA(50, 50, 150, 100, Color::GREEN);
-	framebuffer.DrawRect(200, 100, 150, 233, Color::RED, 1, true, Color::BLUE);
+	framebuffer.DrawRect(200, 100, 200, 200, Color::RED, 1, true, Color::BLUE);
 	framebuffer.Render();
 }
 
