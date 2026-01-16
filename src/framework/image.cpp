@@ -362,6 +362,7 @@ void Image::DrawRect(int x, int y, int w, int h, const Color& borderColor, int b
 	
 	for (int i = 0; i < borderWidth; i++){
 		//First vertical line
+		//Canviar
 		DrawLineDDA(x + i, y, x + i, y + h, borderColor);
 		//First horizontal line
 		DrawLineDDA(x, y + i, x + w, y + i, borderColor);
@@ -372,14 +373,24 @@ void Image::DrawRect(int x, int y, int w, int h, const Color& borderColor, int b
 		}
 
 
-	if(isFilled){
-		for(int x1 = x + borderWidth; x1 <= x + w - borderWidth; x++){
-			for(int y1 = y + borderWidth; y1 <= y + h - borderWidth; y++){
+	if(isFilled == true){
+		for(int x1 = x + borderWidth; x1 <= x + w - borderWidth; x1++){
+			for(int y1 = y + borderWidth; y1 <= y + h - borderWidth; y1++){
 				SetPixel(x1, y1, fillColor);
 			}
 		}
 	}
 }
+
+void Image::DrawTriangle(const Vector2& p0, const Vector2& p1, const Vector2& p2, const Color& borderColor, bool isFilled, const Color& fillColor){
+	//First draw the edges of the triangle
+	DrawLineDDA(p0.x, p0.y, p1.x, p1.y, borderColor);
+	DrawLineDDA(p1.x, p1.y, p2.x, p2.y, borderColor);
+	DrawLineDDA(p2.x, p2.y, p0.x, p0.y, borderColor);
+
+
+
+};
 
 #ifndef IGNORE_LAMBDAS
 
