@@ -373,9 +373,6 @@ void Image::DrawRect(int x, int y, int w, int h, const Color& borderColor, int b
             SetPixel(j + w, i, borderColor);
         }
     }
-    
-    
-
 
 	if(isFilled == true){
 		for(int x1 = x + borderWidth; x1 <= x + w - borderWidth; x1++){
@@ -386,21 +383,88 @@ void Image::DrawRect(int x, int y, int w, int h, const Color& borderColor, int b
 	}
 }
 
-/*void Image::ScanLineDDA(int x0, int y0, int x1, int y1, std::vector<Cell>& table) {
-	for (int y = 0; y < height; y++) {
-		for (int x = 0; x < width; x++) {
 
-		};
-	};
-};*/
+void Image::ScanLineDDA(int x0, int y0, int x1, int y1, std::vector<Cell>& table)
+{
+	int dx = x1 - x0;
+	int dy = y1 - y0;
 
-void Image::DrawTriangle(const Vector2& p0, const Vector2& p1, const Vector2& p2, const Color& borderColor, bool isFilled, const Color& fillColor) {
-	//First draw the edges of the triangle
-	DrawLineDDA(p0.x, p0.y, p1.x, p1.y, borderColor);
-	DrawLineDDA(p1.x, p1.y, p2.x, p2.y, borderColor);
-	DrawLineDDA(p2.x, p2.y, p0.x, p0.y, borderColor);
+	int steps = std::max(std::abs(dx), std::abs(dy));
 
-};
+	// Optional (common in AET fill): ignore horizontal edges for the table
+	// if (dy == 0) return;
+
+	if (steps == 0) {
+		if (0 <= y0 && y0 < height && 0 <= x0 && x0 < width) {
+			table[y0].x_min = std::min(table[y0].x_min, x0);
+			table[y0].x_max = std::max(table[y0].x_max, x0);
+		}
+		return;
+	}
+
+	float xInc = dx / (float)steps;
+	float yInc = dy / (float)steps;
+
+	float x = (float)x0;
+	float y = (float)y0;
+
+	for (int i = 0; i <= steps; ++i) {
+		int xi = (int)std::round(x);
+		int yi = (int)std::round(y);
+
+		if (0 <= yi && yi < height && 0 <= xi && xi < width) {
+			table[yi].x_min = std::min(table[yi].x_min, xi);
+			table[yi].x_max = std::max(table[yi].x_max, xi);
+		}
+
+		x += xInc;
+		y += yInc;
+	}
+}
+
+void Image::DrawTriangle(const Vector2& p0, const Vector2& p1, const Vector2& p2,
+	const Color& borderColor, bool isFilled, const Color& fillColor)
+{
+	DrawLineDDA((int)p0.x, (int)p0.y, (int)p1.x, (int)p1.y, borderColor);
+	DrawLineDDA((int)p1.x, (int)p1.y, (int)p2.x, (int)p2.y, borderColor);
+	DrawLineDDA((int)p2.x, (int)p2.y, (int)p0.x, (int)p0.y, borderColor);
+
+	if (!isFilled) return;
+
+	Cell value = { width, -1 };
+	std::vector<Cell> table(height, value);
+
+	ScanLineDDA((int)p0.x, (int)p0.y, (int)p1.x, (int)p1.y, table);
+	ScanLineDDA((int)p1.x, (int)p1.y, (int)p2.x, (int)p2.y, table);
+	ScanLineDDA((int)p2.x, (int)p2.y, (int)p0.x, (int)p0.y, table);
+
+	int yMin = (int)std::ceil(std::min({ p0.y, p1.y, p2.y }));
+	int yMax = (int)std::floor(std::max({ p0.y, p1.y, p2.y }));
+
+	// Clamp to buffer
+	int NormalHeight = (int)height;
+
+	yMin = std::max(0, yMin);
+	yMax = std::min(NormalHeight - 1, yMax);
+
+	for (int y = yMin; y <= yMax; ++y) {
+		// skip untouched rows
+		if (table[y].x_min > table[y].x_max) continue;
+
+		int xStart = table[y].x_min + 1;
+		int xEnd = table[y].x_max - 1;
+
+		// Clamp to buffer
+		xStart = std::max(0, xStart);
+
+		int NormalWidth= (int)width;
+		xEnd = std::min(NormalWidth - 1, xEnd);
+
+		for (int x = xStart; x <= xEnd; ++x) {
+			SetPixel(x, y, fillColor);
+		}
+	}
+}
 
 #ifndef IGNORE_LAMBDAS
 
