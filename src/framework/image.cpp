@@ -425,41 +425,44 @@ void Image::ScanLineDDA(int x0, int y0, int x1, int y1, std::vector<Cell>& table
 void Image::DrawTriangle(const Vector2& p0, const Vector2& p1, const Vector2& p2,
 	const Color& borderColor, bool isFilled, const Color& fillColor)
 {
+	//Draw lines
 	DrawLineDDA((int)p0.x, (int)p0.y, (int)p1.x, (int)p1.y, borderColor);
 	DrawLineDDA((int)p1.x, (int)p1.y, (int)p2.x, (int)p2.y, borderColor);
 	DrawLineDDA((int)p2.x, (int)p2.y, (int)p0.x, (int)p0.y, borderColor);
 
+	//If the triangle is filled run the code to fill
 	if (!isFilled) return;
 
+	//Initializing table
 	Cell value = { width, -1 };
 	std::vector<Cell> table(height, value);
 
+	//Scanning the three lines to update the table
 	ScanLineDDA((int)p0.x, (int)p0.y, (int)p1.x, (int)p1.y, table);
 	ScanLineDDA((int)p1.x, (int)p1.y, (int)p2.x, (int)p2.y, table);
 	ScanLineDDA((int)p2.x, (int)p2.y, (int)p0.x, (int)p0.y, table);
 
+	//Checking just which rows we'll need to draw
 	int yMin = (int)std::ceil(std::min({ p0.y, p1.y, p2.y }));
 	int yMax = (int)std::floor(std::max({ p0.y, p1.y, p2.y }));
 
-	// Clamp to buffer
+	// Clamp to buffer for height
 	int NormalHeight = (int)height;
-
 	yMin = std::max(0, yMin);
 	yMax = std::min(NormalHeight - 1, yMax);
 
+	//Iterating over every drawable row
 	for (int y = yMin; y <= yMax; ++y) {
-		// skip untouched rows
-		if (table[y].x_min > table[y].x_max) continue;
 
 		int xStart = table[y].x_min + 1;
 		int xEnd = table[y].x_max - 1;
 
-		// Clamp to buffer
+		// Clamp to buffer for width
 		xStart = std::max(0, xStart);
-
 		int NormalWidth= (int)width;
 		xEnd = std::min(NormalWidth - 1, xEnd);
 
+		//Drawing every pixel inside the min and max bounds
 		for (int x = xStart; x <= xEnd; ++x) {
 			SetPixel(x, y, fillColor);
 		}
