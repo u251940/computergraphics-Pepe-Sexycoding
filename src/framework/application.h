@@ -7,6 +7,7 @@
 #include "main/includes.h"
 #include "framework.h"
 #include "image.h"
+#include "particle.h"
 
 class Application
 {
@@ -58,4 +59,7 @@ public:
 		SDL_GetWindowSize(window,&w,&h);
 		return Vector2(float(w), float(h));
 	}
+    
+    //Particle system
+    ParticleSystem particleSystem;
 };

@@ -26,21 +26,29 @@ Application::~Application()
 void Application::Init(void)
 {
 	std::cout << "Initiating app..." << std::endl;
+    particleSystem.Init(GetWindowSize());
 }
 
 // Render one frame
 void Application::Render(void)
 {
 	// ...
-	framebuffer.DrawLineDDA(50, 50, 150, 100, Color::GREEN);
-	framebuffer.DrawRect(200, 100, 200, 200, Color::RED, 1, true, Color::BLUE);
+	/*framebuffer.DrawLineDDA(50, 50, 150, 100, Color::GREEN);
+	framebuffer.DrawRect(11, 11, 111, 111, Color::PURPLE, 1, true, Color::YELLOW);*/
+    
+    framebuffer.Fill(Color::BLACK);
+    
+    framebuffer.SetPixel(50, 0, Color::WHITE);
+    
+    particleSystem.Render(&framebuffer);
+    
 	framebuffer.Render();
 }
 
 // Called after render
 void Application::Update(float seconds_elapsed)
 {
-
+    particleSystem.Update(seconds_elapsed);
 }
 
 //keyboard press event 
