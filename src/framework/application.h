@@ -82,4 +82,12 @@ public:
     
     //Particle system
     ParticleSystem particleSystem;
+
+	void AddButton(ButtonType type, const char* filename, int x, int y, int size);
+	void AddAllButtons();
+
+	const int iconSpace = 8;
+	const int iconWidth = 48;
+	const int iconY = 0;
+	int iconX = iconSpace;
 };

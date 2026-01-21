@@ -1,20 +1,21 @@
+#pragma once
 #include "image.h"
 
+enum class ButtonType {
+	Pencil, Eraser, Line, Rectangle, Triangle,
+	ClearImage, LoadImage, SaveImage, ColorBlack,
+	ColorWhite, ColorRed, ColorGreen, ColorBlue, ColorYellow,
+	ColorPink, ColorCyan
+};
 
 class Button {
-	enum class ButtonType {
-		Pencil, Eraser, Line, Rectangle, Triangle,
-		ClearIMage, LoadImage, SaveImage, ColorBlack,
-		ColorWhite, ColorRed, ColorGreen, ColorBlue, ColorYellow,
-		ColorPink, ColorGrey, ColorBrown
-	};
 
-	struct Attributes {
-		Image icon;
-		Vector2 pos;
-		Vector2 size;
-		ButtonType type;
-	};
+public:
+
+	Image icon;
+	Vector2 pos;
+	Vector2 size;
+	ButtonType type;
 
 	Button(ButtonType type, Image Icon, Vector2 pos, Vector2 size);
 
