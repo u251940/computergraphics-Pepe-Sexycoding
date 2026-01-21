@@ -434,7 +434,7 @@ void Image::DrawTriangle(const Vector2& p0, const Vector2& p1, const Vector2& p2
 	if (!isFilled) return;
 
 	//Initializing table
-	Cell value = { width, -1 };
+	Cell value = { (int)width, -1 };
 	std::vector<Cell> table(height, value);
 
 	//Scanning the three lines to update the table
