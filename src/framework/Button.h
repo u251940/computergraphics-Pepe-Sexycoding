@@ -7,14 +7,18 @@ class Button {
 		ClearIMage, LoadImage, SaveImage, ColorBlack,
 		ColorWhite, ColorRed, ColorGreen, ColorBlue, ColorYellow,
 		ColorPink, ColorGrey, ColorBrown
-	}
+	};
 
-	struct Button {
+	struct Attributes {
 		Image icon;
 		Vector2 pos;
 		Vector2 size;
 		ButtonType type;
 	};
+
+	Button(ButtonType type, Image Icon, Vector2 pos, Vector2 size);
+
+	ButtonType getButton();
 
 	bool IsMouseInside(Vector2 m);
 };

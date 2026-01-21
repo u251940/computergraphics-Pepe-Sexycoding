@@ -469,6 +469,22 @@ void Image::DrawTriangle(const Vector2& p0, const Vector2& p1, const Vector2& p2
 	}
 }
 
+//Draw image function
+void Image::DrawImage(const Image& image, int x, int y) {
+	for (int iy = 0; iy < image.height; iy++) {
+		for (int ix = 0; ix < image.width; ix++) {
+			int xPos = x + ix;
+			int yPos = y + iy;
+
+			//Check if we are in bounds
+			if (xPos > 0 && xPos < width && yPos > 0 && yPos < height) {
+				//Drawing pixel in position
+				SetPixel(xPos, yPos, image.GetPixel(ix, iy));
+			}
+		}
+	}
+}
+
 #ifndef IGNORE_LAMBDAS
 
 // You can apply and algorithm for two images and store the result in the first one

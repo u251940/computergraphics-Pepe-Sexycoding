@@ -9,6 +9,9 @@
 #include "image.h"
 #include "particle.h"
 
+//including the new Button class
+#include "Button.h"
+
 class Application
 {
 public:
@@ -36,6 +39,23 @@ public:
 
 	// CPU Global framebuffer
 	Image framebuffer;
+
+	//What the user paints
+	Image canvas;
+
+	//UI
+	std::vector<Button> buttons;
+	int toolbarHeight = 64;
+
+	//Current tool state
+	Color currentColor = Color::WHITE;
+	ButtonType currentTool = ButtonType::Pencil;
+
+	// Mouse / drag state
+	bool dragging = false;
+	Vector2 dragStart;
+	Vector2 lastMouse;
+
 
 	// Constructor and main methods
 	Application(const char* caption, int width, int height);
