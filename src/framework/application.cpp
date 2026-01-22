@@ -4,6 +4,7 @@
 #include "utils.h" 
 
 Application::Application(const char* caption, int width, int height)
+: toolbar(Vector2(float(width), float(height)))
 {
 	this->window = createWindow(caption, width, height);
 
@@ -29,7 +30,7 @@ Application::~Application()
 void Application::Init(void)
 {
 	std::cout << "Initiating app..." << std::endl;
-    particleSystem.Init(GetWindowSize());
+    //particleSystem.Init(GetWindowSize());
 
 	//Initializing Canvas
 	canvas.Resize(framebuffer.width, framebuffer.height);
@@ -50,23 +51,23 @@ void Application::Render(void)
     
     framebuffer.Fill(Color::BLACK);
     
-    framebuffer.SetPixel(50, 0, Color::WHITE);
+    toolbar.Render(&framebuffer);
     
-    particleSystem.Render(&framebuffer);
+    //particleSystem.Render(&framebuffer);
     
 	//copying canvas to framebuffer;
-	framebuffer = canvas;
+	/*framebuffer = canvas;
 
 	for (const auto& b : buttons) {
 		framebuffer.DrawImage(b.icon, (int)b.pos.x, (int)b.pos.y);
-	}
+	}*/
 	framebuffer.Render();
 }
 
 // Called after render
 void Application::Update(float seconds_elapsed)
 {
-    particleSystem.Update(seconds_elapsed);
+    //particleSystem.Update(seconds_elapsed);
 }
 
 //keyboard press event 
@@ -94,7 +95,7 @@ void Application::OnMouseButtonUp( SDL_MouseButtonEvent event )
 	}
 }
 
-void Application::OnMouseMove(SDL_MouseButtonEvent event)
+void Application::OnMouseMove(SDL_MouseMotionEvent event)
 {
 
 }
@@ -103,7 +104,7 @@ void Application::OnWheel(SDL_MouseWheelEvent event)
 {
 	float dy = event.preciseY;
 
-	// ...
+	
 }
 
 void Application::OnFileChanged(const char* filename)

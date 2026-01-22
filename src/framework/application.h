@@ -33,7 +33,7 @@ public:
 	void OnKeyPressed(SDL_KeyboardEvent event);
 	void OnMouseButtonDown(SDL_MouseButtonEvent event);
 	void OnMouseButtonUp(SDL_MouseButtonEvent event);
-	void OnMouseMove(SDL_MouseButtonEvent event);
+	void OnMouseMove(SDL_MouseMotionEvent event);
 	void OnWheel(SDL_MouseWheelEvent event);
 	void OnFileChanged(const char* filename);
 
@@ -85,9 +85,13 @@ public:
 
 	void AddButton(ButtonType type, const char* filename, int x, int y, int size);
 	void AddAllButtons();
+    
+    Toolbar toolbar;
 
 	const int iconSpace = 8;
 	const int iconWidth = 48;
 	const int iconY = 0;
 	int iconX = iconSpace;
 };
+
+

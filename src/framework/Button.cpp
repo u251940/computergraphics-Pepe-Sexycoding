@@ -19,3 +19,18 @@ bool Button::IsMouseInside(Vector2 m) {
 	return (m.x >= pos.x && m.x < pos.x + size.x &&
 		m.y >= pos.y && m.y < pos.y + size.y);
 };
+
+Toolbar::Toolbar(Vector2 windowSize){
+    pos = Vector2(0, 0);
+    size = Vector2(windowSize.x, 42);
+    color = Color::GRAY;
+};
+
+
+void Toolbar::Render(Image* framebuffer){
+    for(int x = 0; x < size.x; x++){
+        for(int y = 0; y < size.y; y++){
+            framebuffer->SetPixel(x, y, color);
+        }
+    }
+};

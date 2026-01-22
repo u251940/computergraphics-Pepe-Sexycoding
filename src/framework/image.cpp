@@ -476,7 +476,7 @@ void Image::DrawImage(const Image& image, int x, int y) {
 			int xPos = x + ix;
 			int yPos = y + iy;
 
-			//Check if we are in bounds
+			//Check if in bounds
 			if (xPos > 0 && xPos < width && yPos > 0 && yPos < height) {
 				//Drawing pixel in position
 				SetPixel(xPos, yPos, image.GetPixel(ix, iy));
