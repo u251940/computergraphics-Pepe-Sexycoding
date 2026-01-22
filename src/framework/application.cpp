@@ -38,7 +38,6 @@ void Application::Init(void)
 
 	//Initializing buttons
 	buttons.clear();
-	AddAllButtons();
 
 }
 
@@ -50,9 +49,14 @@ void Application::Render(void)
 	framebuffer.DrawRect(11, 11, 111, 111, Color::PURPLE, 1, true, Color::YELLOW);*/
     
     framebuffer.Fill(Color::BLACK);
-    
+	framebuffer.DrawTriangle(Vector2(200, 100), Vector2(300, 100), Vector2(150, 250), Color::WHITE, false, Color::WHITE);
+
+
     toolbar.Render(&framebuffer);
-    
+	AddAllButtons();
+
+	DrawButtons();
+
     //particleSystem.Render(&framebuffer);
     
 	//copying canvas to framebuffer;
@@ -114,7 +118,10 @@ void Application::OnFileChanged(const char* filename)
 
 void Application::AddButton(ButtonType type, const char* filename, int x, int y, int size) {
 	Image icon;
-	icon.LoadPNG(filename);
+	bool loadSuccesful = icon.LoadPNG(filename);
+	if (loadSuccesful == false) {
+		printf("Could not load file");
+	}
 	buttons.emplace_back(type, icon, Vector2(x,y), Vector2(size, size));
 }
 
@@ -130,18 +137,18 @@ void Application::AddAllButtons() {
 	iconX += iconWidth + iconSpace;
 	AddButton(ButtonType::Rectangle, "res/images/rectangle.png", iconX, iconY, iconWidth);
 	iconX += iconWidth + iconSpace;
-	AddButton(ButtonType::ClearImage, "res/images/clear.png", iconX, iconY, iconWidth);
+	AddButton(ButtonType::ClearImage, "clear.png", iconX, iconY, iconWidth);
 	iconX += iconWidth + iconSpace;
-	AddButton(ButtonType::LoadImage, "res/images/load.png", iconX, iconY, iconWidth);
+	AddButton(ButtonType::LoadImage, "load.png", iconX, iconY, iconWidth);
 	iconX += iconWidth + iconSpace;
-	AddButton(ButtonType::SaveImage, "res/images/save.png", iconX, iconY, iconWidth);
+	AddButton(ButtonType::SaveImage, "save.png", iconX, iconY, iconWidth);
 	iconX += iconWidth + iconSpace;
 
 	//Adding colors
 	int firstRow = iconY;
 	int secondRow = iconY + iconSpace + iconWidth;
 
-	AddButton(ButtonType::ColorBlack, "res/images/black.png", iconX, firstRow, iconWidth);
+	AddButton(ButtonType::ColorBlack, "extra/black.png", iconX, firstRow, iconWidth);
 	AddButton(ButtonType::ColorWhite, "res/images/white.png", iconX, secondRow, iconWidth);
 	iconX += iconWidth + iconSpace;
 	AddButton(ButtonType::ColorBlue, "res/images/blue.png", iconX, firstRow, iconWidth);
@@ -152,4 +159,13 @@ void Application::AddAllButtons() {
 	iconX += iconWidth + iconSpace;
 	AddButton(ButtonType::ColorRed, "res/images/red.png", iconX, firstRow, iconWidth);
 	AddButton(ButtonType::ColorPink, "res/images/pink.png", iconX, secondRow, iconWidth);
+}
+
+void Application::DrawButtons() {
+	for (int i = 0; i < buttons.size(); i++) {
+		Image icon = buttons[i].icon;
+		int x = buttons[i].pos.x;
+		int y = buttons[i].pos.y;
+		framebuffer.DrawImage(icon, x, y);
+	}
 }
