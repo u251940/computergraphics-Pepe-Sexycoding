@@ -90,9 +90,11 @@ public:
     Toolbar toolbar;
 
 	const int iconSpace = 8;
-	const int iconWidth = 48;
-	const int iconY = 0;
+	const int iconWidth = 32;
+	const int iconY = 5;
 	int iconX = iconSpace;
+
+	void DrawButtons();
 };
 
 

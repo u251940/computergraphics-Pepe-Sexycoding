@@ -39,7 +39,6 @@ void Application::Init(void)
 	//Initializing buttons
 	buttons.clear();
 	AddAllButtons();
-
 }
 
 // Render one frame
@@ -120,7 +119,10 @@ void Application::OnFileChanged(const char* filename)
 void Application::AddButton(ButtonType type, const char* filename, int x, int y, int size) {
     iconX = iconSpace;
 	Image icon;
-	icon.LoadPNG(filename);
+	bool loadSuccesful = icon.LoadPNG(filename);
+	if (loadSuccesful == false) {
+		printf("Could not load file");
+	}
 	buttons.emplace_back(type, icon, Vector2(x,y), Vector2(size, size));
 }
 
@@ -150,73 +152,24 @@ void Application::CheckToolbarClick(const Vector2& mousePos)
                     currentTool = btn.type; // update tool
                     break;
 
-                case ButtonType::ColorBlack:
-                    currentColor = Color::BLACK;
-                    break;
-                case ButtonType::ColorWhite:
-                    currentColor = Color::WHITE;
-                    break;
-                case ButtonType::ColorRed:
-                    currentColor = Color::RED;
-                    break;
-                case ButtonType::ColorGreen:
-                    currentColor = Color::GREEN;
-                    break;
-                case ButtonType::ColorBlue:
-                    currentColor = Color::BLUE;
-                    break;
-                case ButtonType::ColorYellow:
-                    currentColor = Color::YELLOW;
-                    break;
-                case ButtonType::ColorPink:
-                    currentColor = Color::PINK;
-                    break;
-                case ButtonType::ColorCyan:
-                    currentColor = Color::CYAN;
-                    break;
-            }
-
-            break; // stop at first hit
-        }
-    }
+	AddButton(ButtonType::ColorBlack, "images/black.png", iconX, firstRow, iconWidth);
+	AddButton(ButtonType::ColorWhite, "images/white.png", iconX, secondRow, iconWidth);
+	iconX += iconWidth + iconSpace;
+	AddButton(ButtonType::ColorBlue, "images/blue.png", iconX, firstRow, iconWidth);
+	AddButton(ButtonType::ColorCyan, "images/cyan.png", iconX, secondRow, iconWidth);
+	iconX += iconWidth + iconSpace;
+	AddButton(ButtonType::ColorGreen, "images/green.png", iconX, firstRow, iconWidth);
+	AddButton(ButtonType::ColorYellow, "images/yellow.png", iconX, secondRow, iconWidth);
+	iconX += iconWidth + iconSpace;
+	AddButton(ButtonType::ColorRed, "images/red.png", iconX, firstRow, iconWidth);
+	AddButton(ButtonType::ColorPink, "images/pink.png", iconX, secondRow, iconWidth);
 }
 
-void Application::AddAllButtons() {
-    iconX = iconSpace;
-    int firstRow = iconY;
-    int secondRow = iconY + iconSpace + iconWidth;
-
-    // Adding action buttons
-    AddButton(ButtonType::Pencil, "/Users/pepe/CGFrameworkStudent/res/images/pencil.png", iconX, iconY, iconWidth);
-    iconX += iconWidth + iconSpace;
-    AddButton(ButtonType::Eraser, "/Users/pepe/CGFrameworkStudent/res/images/eraser.png", iconX, iconY, iconWidth);
-    iconX += iconWidth + iconSpace;
-    AddButton(ButtonType::Triangle, "/Users/pepe/CGFrameworkStudent/res/images/triangle.png", iconX, iconY, iconWidth);
-    iconX += iconWidth + iconSpace;
-    AddButton(ButtonType::Line, "/Users/pepe/CGFrameworkStudent/res/images/line.png", iconX, iconY, iconWidth);
-    iconX += iconWidth + iconSpace;
-    AddButton(ButtonType::Rectangle, "/Users/pepe/CGFrameworkStudent/res/images/rectangle.png", iconX, iconY, iconWidth);
-    iconX += iconWidth + iconSpace;
-    AddButton(ButtonType::ClearImage, "/Users/pepe/CGFrameworkStudent/res/images/clear.png", iconX, iconY, iconWidth);
-    iconX += iconWidth + iconSpace;
-    AddButton(ButtonType::LoadImage, "/Users/pepe/CGFrameworkStudent/res/images/load.png", iconX, iconY, iconWidth);
-    iconX += iconWidth + iconSpace;
-    AddButton(ButtonType::SaveImage, "/Users/pepe/CGFrameworkStudent/res/images/save.png", iconX, iconY, iconWidth);
-    iconX += iconWidth + iconSpace;
-
-    // Reset iconX for colors
-    iconX = iconSpace;
-
-    // Adding color buttons
-    AddButton(ButtonType::ColorBlack, "/Users/pepe/CGFrameworkStudent/res/images/black.png", iconX, firstRow, iconWidth);
-    AddButton(ButtonType::ColorWhite, "/Users/pepe/CGFrameworkStudent/res/images/white.png", iconX, secondRow, iconWidth);
-    iconX += iconWidth + iconSpace;
-    AddButton(ButtonType::ColorBlue, "/Users/pepe/CGFrameworkStudent/res/images/blue.png", iconX, firstRow, iconWidth);
-    AddButton(ButtonType::ColorCyan, "/Users/pepe/CGFrameworkStudent/res/images/cyan.png", iconX, secondRow, iconWidth);
-    iconX += iconWidth + iconSpace;
-    AddButton(ButtonType::ColorGreen, "/Users/pepe/CGFrameworkStudent/res/images/green.png", iconX, firstRow, iconWidth);
-    AddButton(ButtonType::ColorYellow, "/Users/pepe/CGFrameworkStudent/res/images/yellow.png", iconX, secondRow, iconWidth);
-    iconX += iconWidth + iconSpace;
-    AddButton(ButtonType::ColorRed, "/Users/pepe/CGFrameworkStudent/res/images/red.png", iconX, firstRow, iconWidth);
-    AddButton(ButtonType::ColorPink, "/Users/pepe/CGFrameworkStudent/res/images/pink.png", iconX, secondRow, iconWidth);
+void Application::DrawButtons() {
+	for (int i = 0; i < buttons.size(); i++) {
+		Image icon = buttons[i].icon;
+		int x = buttons[i].pos.x;
+		int y = buttons[i].pos.y;
+		framebuffer.DrawImage(icon, x, y);
+	}
 }
