@@ -85,6 +85,7 @@ public:
 
 	void AddButton(ButtonType type, const char* filename, int x, int y, int size);
 	void AddAllButtons();
+    void CheckToolbarClick(const Vector2& mousePos);
     
     Toolbar toolbar;
 

@@ -22,7 +22,7 @@ bool Button::IsMouseInside(Vector2 m) {
 
 Toolbar::Toolbar(Vector2 windowSize){
     pos = Vector2(0, 0);
-    size = Vector2(windowSize.x, 42);
+    size = Vector2(windowSize.x, 104);
     color = Color::GRAY;
 };
 

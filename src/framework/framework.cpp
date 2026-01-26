@@ -17,6 +17,7 @@ const Color Color::BLUE(0,0,255);
 const Color Color::YELLOW(255,255,0);
 const Color Color::CYAN(0,255,255);
 const Color Color::PURPLE(255,0,255);
+const Color Color::PINK(255,192,203);
 
 void Color::operator = (const Vector3& v)
 {
