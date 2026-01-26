@@ -13,6 +13,8 @@
 #include "Button.h"
 
 class Application
+
+		
 {
 public:
 
@@ -40,12 +42,7 @@ public:
 	// CPU Global framebuffer
 	Image framebuffer;
 
-	//What the user paints
-	Image canvas;
 
-	//UI
-	std::vector<Button> buttons;
-	int toolbarHeight = 64;
 
 	//Current tool state
 	Color currentColor = Color::WHITE;
@@ -80,21 +77,6 @@ public:
 		return Vector2(float(w), float(h));
 	}
     
-    //Particle system
-    ParticleSystem particleSystem;
-
-	void AddButton(ButtonType type, const char* filename, int x, int y, int size);
-	void AddAllButtons();
-    void CheckToolbarClick(const Vector2& mousePos);
-    
-    Toolbar toolbar;
-
-	const int iconSpace = 8;
-	const int iconWidth = 32;
-	const int iconY = 5;
-	int iconX = iconSpace;
-
-	void DrawButtons();
 };
 
 
