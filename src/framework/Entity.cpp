@@ -13,7 +13,7 @@ Entity::Entity(const char* filename){
     model_matrix.SetIdentity();
 };
 
-void Entity::Render(Image* framebuffer, Camera* camera, const Color& c) {
+/*void Entity::Render(Image* framebuffer, Camera* camera, const Color& c) {
 
     vector<Vector3> vertices = this->mesh->GetVertices();
 
@@ -25,3 +25,5 @@ void Entity::Render(Image* framebuffer, Camera* camera, const Color& c) {
         }
     }
 };
+
+*/
