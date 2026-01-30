@@ -21,12 +21,19 @@ Application::Application(const char* caption, int width, int height)
 
 Application::~Application()
 {
+    delete entity;
+    delete camera;
 }
 
 void Application::Init(void)
 {
 	std::cout << "Initiating app..." << std::endl;
-    entity.Init("/meshes/anna.obj");
+    entity = new Entity("/meshes/anna.obj");
+
+    // Create camera
+    camera = new Camera();
+    camera->LookAt(Vector3(0,0,5), Vector3(0,0,0), Vector3(0,1,0));
+    camera->SetPerspective(60.0f, (float)window_width/window_height, 0.1f, 100.0f);
 }
 
 // Render one frame
@@ -34,7 +41,8 @@ void Application::Render(void)
 {
     
     framebuffer.Fill(Color::BLACK);
-
+    entity->Render(&framebuffer, camera, Color::WHITE);
+    framebuffer.Render();
 }
 
 // Called after render

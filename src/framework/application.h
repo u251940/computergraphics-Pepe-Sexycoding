@@ -20,6 +20,8 @@ class Application
 public:
 
 	// Window
+    Entity* entity = nullptr;   // pointer, will create later
+    Camera* camera = nullptr;
 
 	SDL_Window* window = nullptr;
 	int window_width;
@@ -77,8 +79,6 @@ public:
 		SDL_GetWindowSize(window,&w,&h);
 		return Vector2(float(w), float(h));
 	}
-    
-    Entity entity;
     
 };
 

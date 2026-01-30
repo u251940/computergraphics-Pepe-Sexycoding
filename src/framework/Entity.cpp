@@ -4,7 +4,7 @@
 
 
 
-Entity(const char* filename){
+Entity::Entity(const char* filename){
     mesh->LoadOBJ(filename);
     model_matrix.SetIdentity();
 };
@@ -42,14 +42,14 @@ void Entity::Render(Image* framebuffer, Camera* camera, const Color& c) {
         }
 
         // 6. Convert Clip Space ([-1,1]) to Screen Space ([0, width], [0, height
-        int s0_x = (int)((p0.x + 1.0f) * 0.5f * framebuffer->width);
-        int s0_y = (int)((p0.y + 1.0f) * 0.5f * framebuffer->height);
+        int s0_x = (int)((p0.x + 1.0f) * 0.5f * framebuffer->width-1);
+        int s0_y = (int)((p0.y + 1.0f) * 0.5f * framebuffer->height-1);
 
-        int s1_x = (int)((p1.x + 1.0f) * 0.5f * framebuffer->width);
-        int s1_y = (int)((p1.y + 1.0f) * 0.5f * framebuffer->height);
+        int s1_x = (int)((p1.x + 1.0f) * 0.5f * framebuffer->width-1);
+        int s1_y = (int)((p1.y + 1.0f) * 0.5f * framebuffer->height-1);
 
-        int s2_x = (int)((p2.x + 1.0f) * 0.5f * framebuffer->width);
-        int s2_y = (int)((p2.y + 1.0f) * 0.5f * framebuffer->height);
+        int s2_x = (int)((p2.x + 1.0f) * 0.5f * framebuffer->width-1);
+        int s2_y = (int)((p2.y + 1.0f) * 0.5f * framebuffer->height-1);
 
         //Draw the triangle wireframe
         framebuffer->DrawLineDDA(s0_x, s0_y, s1_x, s1_y, c);
