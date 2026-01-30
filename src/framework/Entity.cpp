@@ -4,7 +4,7 @@
 
 
 
-void Entity::Init(const char* filename){
+Entity(const char* filename){
     mesh->LoadOBJ(filename);
     model_matrix.SetIdentity();
 };

@@ -26,7 +26,7 @@ Application::~Application()
 void Application::Init(void)
 {
 	std::cout << "Initiating app..." << std::endl;
-    e.Init("/meshes/anna.obj");
+    entity.Init("/meshes/anna.obj");
 }
 
 // Render one frame

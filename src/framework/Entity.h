@@ -12,6 +12,6 @@ public:
     Mesh * mesh = new Mesh();
     Matrix44 model_matrix;
     
-    void Init(const char* filename);
+    Entity(const char* filename);
     void Render(Image* framebuffer, Camera* camera, const Color& c);
 };
