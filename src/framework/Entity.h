@@ -4,11 +4,12 @@
 //
 //  Created by Maximilian Joseph Vohmann Barril on 26/1/26.
 //
+#include "mesh.h"
 
 class Entity{
 public:
     Mesh * mesh = new Mesh();
-    Matrix44 model_matrix = new Matrix44();
+    Matrix44 model_matrix;
     
-    Entity(const char* filename);
-}
+    void Init(const char* filename);
+};

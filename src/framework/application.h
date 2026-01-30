@@ -8,6 +8,7 @@
 #include "framework.h"
 #include "image.h"
 #include "particle.h"
+#include "Entity.h"
 
 //including the new Button class
 #include "Button.h"
@@ -76,6 +77,8 @@ public:
 		SDL_GetWindowSize(window,&w,&h);
 		return Vector2(float(w), float(h));
 	}
+    
+    Entity e;
     
 };
 
