@@ -6,7 +6,8 @@
 //
 #include "mesh.h"
 
-class Entity{
+
+class Entity {
 public:
     Mesh * mesh = new Mesh();
     Matrix44 model_matrix;
