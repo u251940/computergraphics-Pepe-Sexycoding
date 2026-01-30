@@ -3,6 +3,7 @@
 #include <iostream>
 
 
+
 void Entity::Init(const char* filename){
     mesh->LoadOBJ(filename);
     model_matrix.SetIdentity();
