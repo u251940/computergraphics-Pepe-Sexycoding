@@ -33,7 +33,7 @@ void Application::Init(void)
     // Create camera
     camera = new Camera();
     camera->LookAt(Vector3(0,0,5), Vector3(0,0,0), Vector3(0,1,0));
-    camera->SetPerspective(60.0f, (float)window_width/window_height, 0.1f, 100.0f);
+    camera->SetPerspective(10.0f, (float)window_width/window_height, 0.1f, 100.0f);
 }
 
 // Render one frame
