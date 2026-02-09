@@ -44,6 +44,7 @@ public:
 
 	// CPU Global framebuffer
 	Image framebuffer;
+    FloatImage zbuffer;
 
 
 
