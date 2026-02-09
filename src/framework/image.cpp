@@ -9,9 +9,10 @@
 #include "camera.h"
 #include "mesh.h"
 
+
 Image::Image() {
-	width = 0; height = 0;
-	pixels = NULL;
+    width = 0; height = 0;
+    pixels = NULL;
 }
 
 Image::Image(unsigned int width, unsigned int height)
@@ -478,6 +479,144 @@ void Image::DrawTriangle(const Vector2& p0, const Vector2& p1, const Vector2& p2
 		}
 	}
 }
+
+void Image::DrawTriangleInterpolated(const Vector3& p0, const Vector3& p1, const Vector3& p2, const Color& c0, const Color& c1, const Color& c2, FloatImage* zbuffer, eRenderMode2 mode2){
+    
+    //Initializing table
+    Cell value = { (int)width, -1 };
+    std::vector<Cell> table(height, value);
+
+    //Scanning the three lines to update the table
+    ScanLineDDA((int)p0.x, (int)p0.y, (int)p1.x, (int)p1.y, table);
+    ScanLineDDA((int)p1.x, (int)p1.y, (int)p2.x, (int)p2.y, table);
+    ScanLineDDA((int)p2.x, (int)p2.y, (int)p0.x, (int)p0.y, table);
+
+    //Checking just which rows we'll need to draw
+    int yMin = (int)std::ceil(std::min({ p0.y, p1.y, p2.y }));
+    int yMax = (int)std::floor(std::max({ p0.y, p1.y, p2.y }));
+
+    // Clamp to buffer for height
+    int NormalHeight = (int)height;
+    yMin = std::max(0, yMin);
+    yMax = std::min(NormalHeight - 1, yMax);
+    
+    //compute denominator to later compute weights
+    float denom = (p1.y - p2.y)*(p0.x - p2.x) + (p2.x - p1.x)*(p0.y - p2.y);
+    
+    //Iterating over every drawable row
+    for (int y = yMin; y <= yMax; ++y) {
+
+        int xStart = table[y].x_min;
+        int xEnd = table[y].x_max;
+
+        // Clamp to buffer for width
+        xStart = std::max(0, xStart);
+        int NormalWidth= (int)width;
+        xEnd = std::min(NormalWidth - 1, xEnd);
+
+        //Drawing every pixel inside the min and max bounds
+        for (int x = xStart; x <= xEnd; ++x) {
+            float u0 = ((p1.y - p2.y)*(x - p2.x) + (p2.x - p1.x)*(y - p2.y))/denom;
+            float u1 = ((p2.y - p0.y)*(x - p2.x) + (p0.x - p2.x)*(y - p2.y))/denom;
+            float u2 = 1 - u0 - u1;
+            float z = u0 * p0.z + u1 * p1.z + u2 * p2.z;
+            
+            if(mode2 == eRenderMode2::OCCLUSION){
+                if (u0 >= 0 && u1 >= 0 && u2 >= 0){
+                    if(zbuffer->GetPixel(x, y) > z){
+                        zbuffer->SetPixel(x, y, z);
+                        Color c = c0 * u0 + c1 * u1 + c2 * u2;
+                        SetPixel(x, y, c);
+                    }
+                }
+            }
+            else{
+                if (u0 >= 0 && u1 >= 0 && u2 >= 0) {
+                    Color c = c0 * u0 + c1 * u1 + c2 * u2;
+                    SetPixel(x, y, c);
+                }
+            }
+        }
+    }
+}
+
+void Image::DrawTriangleInterpolated(const Vector3& p0, const Vector3& p1, const Vector3& p2, const Color& c0, const Color& c1, const Color& c2, const Vector2& uv0, const Vector2& uv1, const Vector2& uv2, const Image& texture, FloatImage* zbuffer, eRenderMode2 mode2) {
+    
+    //Initializing table
+    Cell value = { (int)width, -1 };
+    std::vector<Cell> table(height, value);
+
+    //Scanning the three lines to update the table
+    ScanLineDDA((int)p0.x, (int)p0.y, (int)p1.x, (int)p1.y, table);
+    ScanLineDDA((int)p1.x, (int)p1.y, (int)p2.x, (int)p2.y, table);
+    ScanLineDDA((int)p2.x, (int)p2.y, (int)p0.x, (int)p0.y, table);
+
+    //Checking just which rows we'll need to draw
+    int yMin = (int)std::ceil(std::min({ p0.y, p1.y, p2.y }));
+    int yMax = (int)std::floor(std::max({ p0.y, p1.y, p2.y }));
+
+    // Clamp to buffer for height
+    int NormalHeight = (int)height;
+    yMin = std::max(0, yMin);
+    yMax = std::min(NormalHeight - 1, yMax);
+    
+    //compute denominator to later compute weights
+    float denom = (p1.y - p2.y)*(p0.x - p2.x) + (p2.x - p1.x)*(p0.y - p2.y);
+    
+    //Iterating over every drawable row
+    for (int y = yMin; y <= yMax; ++y) {
+
+        int xStart = table[y].x_min;
+        int xEnd = table[y].x_max;
+
+        // Clamp to buffer for width
+        xStart = std::max(0, xStart);
+        int NormalWidth= (int)width;
+        xEnd = std::min(NormalWidth - 1, xEnd);
+
+        //Drawing every pixel inside the min and max bounds
+        for (int x = xStart; x <= xEnd; ++x) {
+            float u0 = ((p1.y - p2.y)*(x - p2.x) + (p2.x - p1.x)*(y - p2.y))/denom;
+            float u1 = ((p2.y - p0.y)*(x - p2.x) + (p0.x - p2.x)*(y - p2.y))/denom;
+            float u2 = 1 - u0 - u1;
+            // interpolate UV
+            Vector2 uv_pixel = uv0 * u0 + uv1 * u1 + uv2 * u2;
+
+            // map to texture coordinates
+            int texX = clamp(int(uv_pixel.x * (texture.width - 1)), 0, texture.width - 1);
+            int texY = clamp(int(uv_pixel.y * (texture.height - 1)), 0, texture.height - 1);
+
+            // sample color
+            Color texColor = texture.GetPixel(texX, texY);
+            
+            if(mode2 == eRenderMode2::OCCLUSION){
+                float z = u0 * p0.z + u1 * p1.z + u2 * p2.z;
+                if (u0 >= 0 && u1 >= 0 && u2 >= 0){
+                    if(zbuffer->GetPixel(x, y) > z){
+                        zbuffer->SetPixel(x, y, z);
+                        SetPixel(x, y, texColor);
+                    }
+                }
+            }
+            else{
+                // interpolate UV
+                Vector2 uv_pixel = uv0 * u0 + uv1 * u1 + uv2 * u2;
+
+                // map to texture coordinates
+                int texX = clamp(int(uv_pixel.x * (texture.width - 1)), 0, texture.width - 1);
+                int texY = clamp(int(uv_pixel.y * (texture.height - 1)), 0, texture.height - 1);
+
+                // sample color
+                Color texColor = texture.GetPixel(texX, texY);
+                
+                if (u0 >= 0 && u1 >= 0 && u2 >= 0) {
+                    SetPixel(x, y, texColor);
+                }
+            }
+        }
+    }
+}
+
 
 //Draw image function
 void Image::DrawImage(const Image& image, int x, int y) {

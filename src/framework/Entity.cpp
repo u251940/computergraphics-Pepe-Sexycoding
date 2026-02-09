@@ -4,15 +4,30 @@
 
 
 
-Entity::Entity(const char* filename){
-    mesh->LoadOBJ(filename);
+Entity::Entity(const char* filenameMesh){
+    mesh->LoadOBJ(filenameMesh);
     model_matrix.SetIdentity();
+    isFilled = false;
+};
+
+Entity::Entity(const char* filenameMesh, const char* filenameTexture){
+    mesh->LoadOBJ(filenameMesh);
+    model_matrix.SetIdentity();
+    isFilled = false;
+    texture->LoadTGA(filenameTexture, true);
+    mode3 = eRenderMode3::TEXTURIZED;
 };
 
 
-void Entity::Render(Image* framebuffer, Camera* camera, const Color& c) {
-    // 1. Access the vertices from the mesh
+void Entity::Render(Image* framebuffer, Camera* camera, const Color& c, FloatImage* zbuffer) {
+    
+    //Set to not textured if no texture was loaded
+    if(texture->pixels == NULL){
+        mode3 = eRenderMode3::NOT_TEXTURIZED;
+    }
+    // 1. Access the vertices and uvs from the mesh
     const std::vector<Vector3>& vertices = mesh->GetVertices();
+    const std::vector<Vector2>& uvs = mesh->GetUVs();
 
     // 2. Iterate through vertices 3 at a time (since they form triangles)
     for (size_t i = 0; i < vertices.size(); i += 3) {
@@ -42,18 +57,51 @@ void Entity::Render(Image* framebuffer, Camera* camera, const Color& c) {
         }
 
         // 6. Convert Clip Space ([-1,1]) to Screen Space ([0, width], [0, height
-        int s0_x = (int)((p0.x + 1.0f) * 0.5f * framebuffer->width-1);
+        int s0_x = (int)((p0.x + 1.0f) * 0.5f * (framebuffer->width-1));
         int s0_y = (int)((p0.y + 1.0f) * 0.5f * framebuffer->height-1);
 
-        int s1_x = (int)((p1.x + 1.0f) * 0.5f * framebuffer->width-1);
-        int s1_y = (int)((p1.y + 1.0f) * 0.5f * framebuffer->height-1);
+        int s1_x = (int)((p1.x + 1.0f) * 0.5f * (framebuffer->width-1));
+        int s1_y = (int)((p1.y + 1.0f) * 0.5f * (framebuffer->height-1));
 
-        int s2_x = (int)((p2.x + 1.0f) * 0.5f * framebuffer->width-1);
-        int s2_y = (int)((p2.y + 1.0f) * 0.5f * framebuffer->height-1);
-
-        //Draw the triangle wireframe
-        framebuffer->DrawLineDDA(s0_x, s0_y, s1_x, s1_y, c);
-        framebuffer->DrawLineDDA(s1_x, s1_y, s2_x, s2_y, c);
-        framebuffer->DrawLineDDA(s2_x, s2_y, s0_x, s0_y, c);
+        int s2_x = (int)((p2.x + 1.0f) * 0.5f * (framebuffer->width-1));
+        int s2_y = (int)((p2.y + 1.0f) * 0.5f * (framebuffer->height-1));
+        
+        //Create vectors
+        Vector2 d0 = Vector2(s0_x, s0_y);
+        Vector2 d1 = Vector2(s1_x, s1_y);
+        Vector2 d2 = Vector2(s2_x, s2_y);
+        
+        if(mode1 == eRenderMode1::WIREFRAME){
+            isFilled = false;
+            //Draw the triangle wireframe
+            framebuffer->DrawTriangle(d0, d1, d2, c, isFilled, c);
+        }
+        
+        if(mode1 == eRenderMode1::TRIANGLES){
+            isFilled = true;
+            //Draw the triangle wireframe
+            framebuffer->DrawTriangle(d0, d1, d2, c, isFilled, c);
+        }
+        
+        if(mode1 == eRenderMode1::TRIANGLES_INTERPOLATED){
+            Vector3 i0 = Vector3(s0_x, s0_y, p0.z);
+            Vector3 i1 = Vector3(s1_x, s1_y, p1.z);
+            Vector3 i2 = Vector3(s2_x, s2_y, p2.z);
+            if(mode3 == eRenderMode3::TEXTURIZED){
+                Vector2 uv0 = uvs[i];
+                Vector2 uv1 = uvs[i+1];
+                Vector2 uv2 = uvs[i+2];
+                Color c0 = Color::BLUE;
+                Color c1 = Color::GREEN;
+                Color c2 = Color::RED;
+                framebuffer->DrawTriangleInterpolated(i0, i1, i2, c0, c1, c2, uv0, uv1, uv2, *texture, zbuffer, mode2);
+            }
+            else{
+                Color c0 = Color::BLUE;
+                Color c1 = Color::GREEN;
+                Color c2 = Color::RED;
+                framebuffer->DrawTriangleInterpolated(i0, i1, i2, c0, c1, c2, zbuffer, mode2);
+            }
+        }
     }
 };

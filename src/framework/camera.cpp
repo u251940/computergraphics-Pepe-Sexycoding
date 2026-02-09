@@ -94,7 +94,7 @@ void Camera::UpdateViewMatrix()
 	// Create the view matrix rotation
 	// ...
 	// view_matrix.M[3][3] = 1.0;
-
+    
 	// Translate view matrix
 	// ...
 
