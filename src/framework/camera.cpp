@@ -86,20 +86,36 @@ void Camera::UpdateViewMatrix()
 	view_matrix.SetIdentity();
 
 	// Comment this line to create your own projection matrix!
-	SetExampleViewMatrix();
+	//SetExampleViewMatrix();
 
-	// Remember how to fill a Matrix4x4 (check framework slides)
-	// Careful with the order of matrix multiplications, and be sure to use normalized vectors!
+	//Building Forward Vector
+	Vector3 Forward = Vector3();
+	Forward.Set(center.x - eye.x, center.y - eye.y, center.z - eye.z);
+	Forward.Normalize();
 	
-	// Create the view matrix rotation
-	// ...
-	// view_matrix.M[3][3] = 1.0;
+	//Building Right Vector
+	Vector3 Right = Forward.Cross(up).Normalize();
 
-	// Translate view matrix
-	// ...
+	//Building Top Vector
+	Vector3 Top = Right.Cross(Forward).Normalize();
+	
+	Matrix44 rotationMatrix = Matrix44();
+	rotationMatrix.Set(
+		Right.x, Right.y, Right.z, 0,
+		Top.x, Top.y, Top.z, 0,
+		-Forward.x, -Forward.y, -Forward.z, 0,
+		0, 0, 0, 1
+	);
 
+	//Making translation matrix
+	Matrix44 Translation = Matrix44();
+	Translation.SetIdentity();
+	Translation.MakeTranslationMatrix(-eye.x, -eye.y, -eye.z);
+
+	this->view_matrix = rotationMatrix * Translation;
 	UpdateViewProjectionMatrix();
 }
+
 
 // Create a projection matrix
 void Camera::UpdateProjectionMatrix()
@@ -108,17 +124,27 @@ void Camera::UpdateProjectionMatrix()
 	projection_matrix.SetIdentity();
 
 	// Comment this line to create your own projection matrix!
-	SetExampleProjectionMatrix();
+	//xampleProjectionMatrix();
 
-	// Remember how to fill a Matrix4x4 (check framework slides)
-	
+
 	if (type == PERSPECTIVE) {
-		// projection_matrix.M[2][3] = -1;
-		// ...
+		float f = 1.0f / tanf((fov * DEG2RAD) * 0.5f);
+		projection_matrix.Set(
+			f / aspect, 0, 0, 0,
+			0, f, 0, 0,
+			0, 0, (far_plane + near_plane) / (near_plane - far_plane), (2 * far_plane * near_plane) / (near_plane - far_plane),
+			0, 0, -1, 0
+		);
+	
 	}
 	else if (type == ORTHOGRAPHIC) {
-		// ...
-	} 
+		//Creating Orthographic matrix 
+		projection_matrix.Set(
+			2.0f / (right - left), 0, 0, -((right + left) / (right - left)),
+			0, 2.0f / (top - bottom), 0, -(top + bottom) / (top - bottom),
+			0, 0, -(2.0f) / (far_plane - near_plane), -(far_plane + near_plane) / (far_plane - near_plane),
+			0, 0, 0, 1.0f);
+	}
 
 	UpdateViewProjectionMatrix();
 }
