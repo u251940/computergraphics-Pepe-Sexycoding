@@ -106,6 +106,7 @@ public:
 	void DrawTriangle(const Vector2& p0, const Vector2& p1, const Vector2& p2, const Color& borderColor, bool isFilled, const Color& fillColor);
     void DrawTriangleInterpolated(const Vector3& p0, const Vector3& p1, const Vector3& p2, const Color& c0, const Color& c1, const Color& c2, FloatImage* zbuffer, eRenderMode2 mode2);
     void DrawTriangleInterpolated(const Vector3& p0, const Vector3& p1, const Vector3& p2, const Color& c0, const Color& c1, const Color& c2, const Vector2& uv0, const Vector2& uv1, const Vector2& uv2, const Image& texture, FloatImage* zbuffer, eRenderMode2 mode2);
+    void DrawTriangleTexturedFlat(const Vector3& p0, const Vector3& p1, const Vector3& p2, const Vector2& uv0, const Image& texture, FloatImage* zbuffer, eRenderMode2 mode2);
 	void DrawImage(const Image& image, int x, int y);
 	#endif
 };

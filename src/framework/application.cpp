@@ -78,11 +78,9 @@ void Application::OnKeyPressed( SDL_KeyboardEvent event )
             } break;
         case SDLK_c:
             if(entity->mode1 == eRenderMode1::TRIANGLES_INTERPOLATED){
-                entity->mode3 = eRenderMode3::NOT_TEXTURIZED;
                 entity->mode1 = eRenderMode1::TRIANGLES;
             }
             else{
-                entity->mode3 = eRenderMode3::NOT_TEXTURIZED;
                 entity->mode1 = eRenderMode1::TRIANGLES_INTERPOLATED;
             } break;
 	}

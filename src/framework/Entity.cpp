@@ -78,15 +78,30 @@ void Entity::Render(Image* framebuffer, Camera* camera, const Color& c, FloatIma
         }
         
         if(mode1 == eRenderMode1::TRIANGLES){
-            isFilled = true;
-            //Draw the triangle wireframe
-            framebuffer->DrawTriangle(d0, d1, d2, c, isFilled, c);
+            if(mode3 == eRenderMode3::TEXTURIZED){
+                Vector3 i0 = Vector3(s0_x, s0_y, p0.z);
+                Vector3 i1 = Vector3(s1_x, s1_y, p1.z);
+                Vector3 i2 = Vector3(s2_x, s2_y, p2.z);
+                
+                Vector2 uv0 = uvs[i];
+                Vector2 uv1 = uvs[i+1];
+                Vector2 uv2 = uvs[i+2];
+                
+                framebuffer->DrawTriangleTexturedFlat(i0, i1, i2, uv0, *texture, zbuffer, mode2);
+            }
+            else{
+                isFilled = true;
+                //Draw the triangle wireframe
+                framebuffer->DrawTriangle(d0, d1, d2, c, isFilled, c);
+            }
         }
         
         if(mode1 == eRenderMode1::TRIANGLES_INTERPOLATED){
+            
             Vector3 i0 = Vector3(s0_x, s0_y, p0.z);
             Vector3 i1 = Vector3(s1_x, s1_y, p1.z);
             Vector3 i2 = Vector3(s2_x, s2_y, p2.z);
+            
             if(mode3 == eRenderMode3::TEXTURIZED){
                 Vector2 uv0 = uvs[i];
                 Vector2 uv1 = uvs[i+1];

@@ -617,6 +617,42 @@ void Image::DrawTriangleInterpolated(const Vector3& p0, const Vector3& p1, const
     }
 }
 
+void Image::DrawTriangleTexturedFlat(const Vector3& p0, const Vector3& p1, const Vector3& p2, const Vector2& uv0, const Image& texture, FloatImage* zbuffer, eRenderMode2 mode2) {
+    // Initialize table for scanline filling
+    Cell value = { (int)width, -1 };
+    std::vector<Cell> table(height, value);
+
+    ScanLineDDA((int)p0.x, (int)p0.y, (int)p1.x, (int)p1.y, table);
+    ScanLineDDA((int)p1.x, (int)p1.y, (int)p2.x, (int)p2.y, table);
+    ScanLineDDA((int)p2.x, (int)p2.y, (int)p0.x, (int)p0.y, table);
+
+    int yMin = std::max(0, (int)std::ceil(std::min({ p0.y, p1.y, p2.y })));
+    int yMax = std::min((int)height - 1, (int)std::floor(std::max({ p0.y, p1.y, p2.y })));
+
+    // Sample the texture color at uv0 (or centroid)
+    int texX = clamp(int(uv0.x * (texture.width - 1)), 0, texture.width - 1);
+    int texY = clamp(int(uv0.y * (texture.height - 1)), 0, texture.height - 1);
+    Color flatColor = texture.GetPixel(texX, texY);
+
+    // Fill the triangle with the same color
+    for (int y = yMin; y <= yMax; ++y) {
+        int xStart = std::max(0, table[y].x_min);
+        int xEnd = std::min((int)width - 1, table[y].x_max);
+
+        for (int x = xStart; x <= xEnd; ++x) {
+            float z = (p0.z + p1.z + p2.z) / 3.0f; // optional: use centroid z
+            if (mode2 == eRenderMode2::OCCLUSION) {
+                if (zbuffer->GetPixel(x, y) > z) {
+                    zbuffer->SetPixel(x, y, z);
+                    SetPixel(x, y, flatColor);
+                }
+            } else {
+                SetPixel(x, y, flatColor);
+            }
+        }
+    }
+}
+
 
 //Draw image function
 void Image::DrawImage(const Image& image, int x, int y) {
