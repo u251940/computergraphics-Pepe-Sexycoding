@@ -25,6 +25,7 @@ public:
     Entity(const char* filenameMesh);
     Entity(const char* filenameMesh, const char* filenameTexture);
     void Render(Image* framebuffer, Camera* camera, const Color& c, FloatImage* zbuffer);
+    void Update(Matrix44 m);
 };
 
 #endif // ENTITY_H

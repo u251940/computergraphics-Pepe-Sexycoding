@@ -120,3 +120,7 @@ void Entity::Render(Image* framebuffer, Camera* camera, const Color& c, FloatIma
         }
     }
 };
+
+void Entity::Update(Matrix44 m){
+    model_matrix = m * model_matrix;
+};

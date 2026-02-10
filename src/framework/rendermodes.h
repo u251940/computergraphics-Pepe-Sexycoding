@@ -23,3 +23,8 @@ enum class eRenderMode3 {
     TEXTURIZED,
     NOT_TEXTURIZED
 };
+
+enum class eRenderMode4 {
+    SINGLE_ENTITY,
+    MULTIPLE_ENTITIES
+};

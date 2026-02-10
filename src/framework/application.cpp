@@ -25,6 +25,8 @@ Application::Application(const char* caption, int width, int height)
 Application::~Application()
 {
     delete entity;
+    delete entity2;
+    delete entity3;
     delete camera;
 }
 
@@ -32,9 +34,43 @@ void Application::Init(void)
 {
 	std::cout << "Initiating app..." << std::endl;
     entity = new Entity("/meshes/anna.obj", "/textures/anna_color_specular.tga");
+    entity2 = new Entity("/meshes/lee.obj", "/textures/lee_color_specular.tga");
+    entity3 = new Entity("/meshes/cleo.obj", "/textures/cleo_color_specular.tga");
     entity->mode1 = eRenderMode1::TRIANGLES_INTERPOLATED;
     entity->mode2 = eRenderMode2::OCCLUSION;
+    entity2->mode1 = eRenderMode1::TRIANGLES_INTERPOLATED;
+    entity2->mode2 = eRenderMode2::OCCLUSION;
+    entity3->mode1 = eRenderMode1::TRIANGLES_INTERPOLATED;
+    entity3->mode2 = eRenderMode2::OCCLUSION;
+    eRenderMode4 mode4 = eRenderMode4::SINGLE_ENTITY;
+    
+    
+    Matrix44 tr_entity2;
+    tr_entity2.MakeTranslationMatrix(1, 1, -1);
 
+    Matrix44 tr_entity3;
+    tr_entity3.MakeTranslationMatrix(-1, 0, 1);
+
+    Matrix44 sc_entity2;
+    sc_entity2.MakeScaleMatrix(2, 2, 2);
+
+    Matrix44 sc_entity3;
+    sc_entity3.MakeScaleMatrix(5, 5, 5);
+    
+    Vector3 ya = Vector3(0, 1, 0);
+
+    Matrix44 ro_entity2;
+    ro_entity2.MakeRotationMatrix(0.1f, ya);
+
+    Matrix44 ro_entity3;
+    ro_entity3.MakeRotationMatrix(0.5f, ya);
+    
+    tr_entity2 = tr_entity2 * ro_entity2 * sc_entity2;
+    tr_entity3 = tr_entity3 * ro_entity3 * sc_entity3;
+    
+    entity2->Update(tr_entity2);
+    entity3->Update(tr_entity3);
+    
 
 	Matrix44 Scale, Translation;
 	Scale.MakeScaleMatrix(5, 5, 5);
@@ -46,6 +82,7 @@ void Application::Init(void)
     camera->LookAt(Vector3(0,0,5), Vector3(0,0,0), Vector3(0,-1,0));
     //camera->SetPerspective(10.0f, (float)window_width/window_height, 0.1f, 100.0f);
 	camera->SetOrthographic(-10, 10, -10, 10, 0.2f, 50.0f);
+    distance_to_target = (camera->eye - camera->center).Length();
 }
 
 // Render one frame
@@ -55,6 +92,11 @@ void Application::Render(void)
     framebuffer.Fill(Color::BLACK);
     zbuffer.Fill(std::numeric_limits<float>::infinity());
     entity->Render(&framebuffer, camera, Color::WHITE, &zbuffer);
+    if(mode4 == eRenderMode4::MULTIPLE_ENTITIES){
+        entity2->Render(&framebuffer, camera, Color::WHITE, &zbuffer);
+        entity3->Render(&framebuffer, camera, Color::WHITE, &zbuffer);
+    }
+    
     framebuffer.Render();
 }
 
@@ -169,16 +211,22 @@ void Application::OnKeyPressed( SDL_KeyboardEvent event )
 				camera->UpdateProjectionMatrix();
 				break;
 			}break;
+        
+        case SDLK_1:
+            mode4 = eRenderMode4::SINGLE_ENTITY;break;
+            
+        case SDLK_2:
+            mode4 = eRenderMode4::MULTIPLE_ENTITIES;
 	}
 }
 
 void Application::OnMouseButtonDown( SDL_MouseButtonEvent event )
 {
 	if (event.button == SDL_BUTTON_LEFT) {
-		//if () {
-			//Analyze which button has been pressed
-		}
-	else if (event.button == SDL_BUTTON_RIGHT) {
+        std::cout << "DRAGGING TRUE\n";
+        dragging = true;
+    }
+	if (event.button == SDL_BUTTON_RIGHT) {
 		std::cout << "DRAGGING TRUE\n";
 		dragging = true;
 	}
@@ -186,57 +234,95 @@ void Application::OnMouseButtonDown( SDL_MouseButtonEvent event )
 
 void Application::OnMouseButtonUp( SDL_MouseButtonEvent event )
 {
-	if (event.button == SDL_BUTTON_LEFT) {
-
-	}
-
-	if (event.button == SDL_BUTTON_RIGHT) {
-		std::cout << "DRAGGING FALSE\n";
-		dragging = false;
-	}
+    if (event.button == SDL_BUTTON_LEFT && mouse_state == 1) {
+        dragging = false;
+        mouse_state = 0;
+    }
+    if (event.button == SDL_BUTTON_RIGHT && mouse_state == 2) {
+        dragging = false;
+        mouse_state = 0;
+    }
 }
 
 void Application::OnMouseMove(SDL_MouseMotionEvent event)
 {
-		
-		mouse_position = Vector2((float)event.x, (float)event.y);
-		mouse_delta = Vector2((float)event.xrel, (float)event.yrel);
+    std::cout << "Mouse move: dragging=" << dragging << ", state=" << mouse_state << "\n";
+    mouse_position = Vector2((float)event.x, (float)event.y);
+    mouse_delta = Vector2((float)event.xrel, (float)event.yrel);
 
-		if (!camera || !dragging)
-			return;
+    if (!camera || !dragging) return;
 
-		// Convert mouse pixels to world units (ORTHO case)
-		float sx = 1.0f;
-		float sy = 1.0f;
+    if (mouse_state == 1) {
+        // Orbit: rotate eye around center
+        float yaw = mouse_delta.x * 0.005f;
+        float pitch = mouse_delta.y * 0.005f;
 
-		if (camera->type == Camera::ORTHOGRAPHIC)
-		{
-			sx = (camera->right - camera->left) / (float)window_width;
-			sy = (camera->top - camera->bottom) / (float)window_height;
-		}
-		else
-		{
-			// for perspective, use a small sensitivity (tweak later)
-			sx = sy = 0.01f;
-		}
+        Vector3 dir = camera->eye - camera->center;
+        float radius = dir.Length();
 
-		// Mouse Y goes down, camera local +Y goes up -> flip Y
-		Vector3 localDelta(mouse_delta.x * sx, -mouse_delta.y * sy, 0.0f);
+        // Convert to spherical
+        float theta = atan2f(dir.z, dir.x);
+        float phi = asinf(dir.y / radius);
 
-		// Convert camera-local movement into world movement
-		Vector3 worldDelta = camera->GetLocalVector(localDelta);
+        // Apply rotation
+        theta -= yaw;
+        phi += pitch;
+        phi = clamp(phi, -1.5f, 1.5f);
 
-		// Update target only (eye stays fixed)
-		camera->center = camera->center + worldDelta;
-		camera->UpdateViewMatrix();
-	
+        // Back to Cartesian
+        dir.x = radius * cosf(phi) * cosf(theta);
+        dir.y = radius * sinf(phi);
+        dir.z = radius * cosf(phi) * sinf(theta);
+
+        camera->eye = camera->center + dir;
+        distance_to_target = radius;
+        camera->UpdateViewMatrix();
+    }
+    else if (mouse_state == 4) {
+        // Pan: move center (and eye) in camera local XY
+        float sx = 1.0f, sy = 1.0f;
+        if (camera->type == Camera::ORTHOGRAPHIC) {
+            sx = (camera->right - camera->left) / (float)window_width;
+            sy = (camera->top - camera->bottom) / (float)window_height;
+        } else {
+            sx = sy = 0.01f; // sensitivity
+        }
+
+        Vector3 localDelta(mouse_delta.x * sx, -mouse_delta.y * sy, 0.0f);
+        Vector3 worldDelta = camera->GetLocalVector(localDelta);
+
+        camera->center = camera->center + worldDelta;
+        camera->eye = camera->eye + worldDelta;
+        camera->UpdateViewMatrix();
+    }
 }
 
 void Application::OnWheel(SDL_MouseWheelEvent event)
 {
-	float dy = event.preciseY;
+    if (!camera) return;
 
-	
+    if (camera->type == Camera::ORTHOGRAPHIC){
+        float zoomFactor = 1.0f - 0.1f * event.preciseY; // 10% per scroll tick
+        camera->left   *= zoomFactor;
+        camera->right  *= zoomFactor;
+        camera->top    *= zoomFactor;
+        camera->bottom *= zoomFactor;
+        camera->UpdateProjectionMatrix();
+    }
+    
+    if (camera->type == Camera::PERSPECTIVE){
+        Vector3 dir = (camera->center - camera->eye);
+        float distance = dir.Length();
+        dir.Normalize();
+
+        float zoomSpeed = 0.2f; // tweak
+        float zoomDelta = distance * zoomSpeed * -event.preciseY; // negative for natural scroll
+
+        // Move eye along dir toward/away from center
+        camera->eye = camera->eye + dir * zoomDelta;
+        distance_to_target = (camera->eye - camera->center).Length();
+        camera->UpdateViewMatrix();
+    }
 }
 
 void Application::OnFileChanged(const char* filename)

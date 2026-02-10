@@ -22,6 +22,10 @@ public:
 	// Window
     Entity* entity = nullptr;   // pointer, will create later
     Camera* camera = nullptr;
+    float distance_to_target = 0.0f;
+    Entity* entity2 = nullptr;
+    Entity* entity3 = nullptr;
+    eRenderMode4 mode4;
 
 	SDL_Window* window = nullptr;
 	int window_width;
