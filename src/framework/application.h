@@ -46,11 +46,9 @@ public:
 	Image framebuffer;
     FloatImage zbuffer;
 
-
-
-	//Current tool state
-	Color currentColor = Color::WHITE;
-	ButtonType currentTool = ButtonType::Pencil;
+	//Editing state
+	enum { CAMERA_NEAR, CAMERA_FAR, FOV };
+	char currentProperty;
 
 	// Mouse / drag state
 	bool dragging = false;
