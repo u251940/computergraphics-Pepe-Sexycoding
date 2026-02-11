@@ -79,9 +79,9 @@ void Application::Init(void)
 	entity->model_matrix = entity->model_matrix * Translation * Scale;
     // Create camera
     camera = new Camera();
-    camera->LookAt(Vector3(0,0,5), Vector3(0,0,0), Vector3(0,-1,0));
-    //camera->SetPerspective(10.0f, (float)window_width/window_height, 0.1f, 100.0f);
-	camera->SetOrthographic(-10, 10, -10, 10, 0.2f, 50.0f);
+    camera->LookAt(Vector3(0,0,5), Vector3(0,0,0), Vector3(0,1,0));
+    camera->SetPerspective(10.0f, (float)window_width/window_height, 0.1f, 40.0f);
+	//camera->SetOrthographic(-10, 10, -10, 10, 0.2f, 50.0f);
     distance_to_target = (camera->eye - camera->center).Length();
 }
 
@@ -156,61 +156,75 @@ void Application::OnKeyPressed( SDL_KeyboardEvent event )
 
 		case SDLK_PLUS:
 			if (currentProperty == CAMERA_NEAR) {
-				if (camera->near_plane + 0.1f > camera->far_plane) {
-					std::cout << "Near plane can't be larger than Far\n";
-					camera->near_plane = camera->near_plane - 0.1f;
+				if (camera->near_plane + 0.5f > camera->far_plane) {
+					std::cout << "Near plane can't be larger than Far\n";                    
 				}
 				else {
-					std::cout << "Near plane larger\n";
-					camera->near_plane = camera->near_plane + 0.1f;
+                    camera->near_plane += 0.5f;
+					std::cout << "Near plane larger by:\n";
+                    printf("%f\n", camera->near_plane);
+
 					camera->UpdateProjectionMatrix();
 				}
 				break;
 			}
 
 			else if (currentProperty == CAMERA_FAR) {
-				std::cout << "Far plane larger\n";
-				camera->far_plane = camera->far_plane + 0.1f;
+				std::cout << "Far plane larger by:\n";
+                printf("%f\n", camera->far_plane);
+
+				camera->far_plane = camera->far_plane + 0.5f;
 				camera->UpdateProjectionMatrix();
 				break;
 			}
 
 			else if (currentProperty == FOV) {
-				if (camera->fov + 0.1f <= 90) {
-					std::cout << "Didn't increase FOV: \nFov can't be higher than 90!\n";
-					camera->fov = camera->fov - 0.1f;
-				}
-				
+                if (camera->fov + 1.0f >= 90) {
+                    std::cout << "Didn't increase FOV: \nFov can't be higher than 90!\n";
+                    break;
+                }
 				std::cout << "FOV larger\n";
-				camera->fov = camera->fov + 0.1f;
+                camera->fov += 1.0f;
 				camera->UpdateProjectionMatrix();
 				break;
-			}break;
+			}
+
 
 		case SDLK_MINUS:
 			if (currentProperty == CAMERA_NEAR) {
-				std::cout << "Near plane smaller\n";
-				camera->near_plane = camera->near_plane - 0.1f;
+				std::cout << "Near plane smaller by:\n";
+                printf("%f\n", camera->near_plane);
+
+				camera->near_plane = camera->near_plane - 0.5f;
 				camera->UpdateProjectionMatrix();
 				break;
 			}
+
 			else if (currentProperty == CAMERA_FAR) {
-				if (camera->fov = camera->fov - 0.1f < camera->near_plane) {
-					camera->far_plane = camera->far_plane + 0.1f;
+				if (camera->far_plane - 0.5f < camera->near_plane) {
 					std::cout << "Far plane can't be smaller than near_plane\n";
+                    break;
 				}
-				std::cout << "Far plane smaller\n";
+                else {
+                    camera->far_plane -= 0.5f;
+                    std::cout << "Far plane smaller:\n";
+                    printf("%f\n", camera->far_plane);
+                    camera->UpdateProjectionMatrix();
+                    break;
+                }
+			}
+
+			else if (currentProperty == FOV) {
+				if (camera->fov - 1.0f <= 0) {
+					std::cout << "Didn't reduce Fov: \nFov can't be 0 nor negative!\n";
+					camera->fov = camera->fov + 1.f;
+                    break;
+				}
+                camera->fov -= 1.0f;
 				camera->UpdateProjectionMatrix();
+                std::cout << "FOV smaller\n";
 				break;
 			}
-			else if (currentProperty == FOV) {
-				if (camera->fov - 0.1f <= 0) {
-					std::cout << "Didn't reduce Fov: \nFov can't be 0 nor negative!\n";
-					camera->fov = camera->fov + 0.1f;
-				}
-				camera->UpdateProjectionMatrix();
-				break;
-			}break;
         
         case SDLK_1:
             mode4 = eRenderMode4::SINGLE_ENTITY;break;
