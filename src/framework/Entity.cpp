@@ -10,12 +10,16 @@ Entity::Entity(const char* filenameMesh){
     isFilled = false;
 };
 
-Entity::Entity(const char* filenameMesh, const char* filenameTexture){
+
+Entity::Entity(const char* filenameMesh, const char* filenameTexture, bool Rotation, bool Translation, bool Size){
     mesh->LoadOBJ(filenameMesh);
     model_matrix.SetIdentity();
     isFilled = false;
     texture->LoadTGA(filenameTexture, true);
     mode3 = eRenderMode3::TEXTURIZED;
+    uRotation = Rotation;
+    uTranslation = Translation;
+    uSize = Size;
 };
 
 
@@ -121,6 +125,55 @@ void Entity::Render(Image* framebuffer, Camera* camera, const Color& c, FloatIma
     }
 };
 
-void Entity::Update(Matrix44 m){
+void Entity::Update(float seconds_elapsed)
+{
+    totalTime += seconds_elapsed;
+
+    if (!baseSaved) {
+        base_model_matrix = model_matrix;
+        baseSaved = true;
+    }
+
+    if (uTranslation == true) {
+        //Translation Animation
+        float speed = 2.0f;
+        float amplitude = 2.0f;
+
+        float offset = cosf(totalTime * speed) * amplitude;
+
+        Matrix44 Translation3;
+        Translation3.MakeTranslationMatrix(offset, 0, 0);
+
+        model_matrix = Translation3 * base_model_matrix;
+    }
+
+    if (uRotation == true) {
+        //Rotating Animation
+        Matrix44 R;
+
+        float angular_speed = 2.0f * DEG2RAD;
+        float angle = angular_speed * totalTime;
+        R.MakeRotationMatrix(2 * DEG2RAD, Vector3(0, 0, 1));
+
+        model_matrix = model_matrix * R;
+    }
+
+    if (uSize == true) {
+        //Sacling Matrix
+        float speed = 1.0f;
+        float amplitude = 2.0f;
+
+        float offset = cosf(totalTime * speed) * amplitude + 3;
+
+        Matrix44 S;
+        S.MakeScaleMatrix(offset, offset, offset);
+
+        model_matrix = model_matrix * S;
+    }
+}
+
+void Entity::Update2(Matrix44 m) {
     model_matrix = m * model_matrix;
+
 };
+

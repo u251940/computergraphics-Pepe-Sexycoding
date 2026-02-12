@@ -33,9 +33,9 @@ Application::~Application()
 void Application::Init(void)
 {
 	std::cout << "Initiating app..." << std::endl;
-    entity = new Entity("/meshes/anna.obj", "/textures/anna_color_specular.tga");
-    entity2 = new Entity("/meshes/lee.obj", "/textures/lee_color_specular.tga");
-    entity3 = new Entity("/meshes/cleo.obj", "/textures/cleo_color_specular.tga");
+    entity = new Entity("/meshes/anna.obj", "/textures/anna_color_specular.tga", true, false, false);
+    entity2 = new Entity("/meshes/lee.obj", "/textures/lee_color_specular.tga", false, true, true);
+    entity3 = new Entity("/meshes/cleo.obj", "/textures/cleo_color_specular.tga", false, true, false);
     entity->mode1 = eRenderMode1::TRIANGLES_INTERPOLATED;
     entity->mode2 = eRenderMode2::OCCLUSION;
     entity2->mode1 = eRenderMode1::TRIANGLES_INTERPOLATED;
@@ -68,8 +68,8 @@ void Application::Init(void)
     tr_entity2 = tr_entity2 * ro_entity2 * sc_entity2;
     tr_entity3 = tr_entity3 * ro_entity3 * sc_entity3;
     
-    entity2->Update(tr_entity2);
-    entity3->Update(tr_entity3);
+    entity2->Update2(tr_entity2);
+    entity3->Update2(tr_entity3);
     
 
 	Matrix44 Scale, Translation;
@@ -80,7 +80,7 @@ void Application::Init(void)
     // Create camera
     camera = new Camera();
     camera->LookAt(Vector3(0,0,5), Vector3(0,0,0), Vector3(0,1,0));
-    camera->SetPerspective(10.0f, (float)window_width/window_height, 0.1f, 40.0f);
+    camera->SetPerspective(50.0f, (float)window_width/window_height, 0.1f, 100.0f);
 	//camera->SetOrthographic(-10, 10, -10, 10, 0.2f, 50.0f);
     distance_to_target = (camera->eye - camera->center).Length();
 }
@@ -103,6 +103,15 @@ void Application::Render(void)
 // Called after render
 void Application::Update(float seconds_elapsed)
 {
+    if (mode4 == eRenderMode4::MULTIPLE_ENTITIES) {
+        entity->Update(seconds_elapsed);
+        entity2->Update(seconds_elapsed);
+        entity3->Update(seconds_elapsed);
+    }
+
+    //if (mode4 == eRenderMode4::SINGLE_ENTITY) {
+
+    //}
 }
 
 //keyboard press event 
@@ -227,7 +236,11 @@ void Application::OnKeyPressed( SDL_KeyboardEvent event )
 			}
         
         case SDLK_1:
-            mode4 = eRenderMode4::SINGLE_ENTITY;break;
+            mode4 = eRenderMode4::SINGLE_ENTITY;
+            entity->model_matrix = entity->base_model_matrix;
+            entity2->model_matrix = entity2->base_model_matrix;
+            entity3->model_matrix = entity3->base_model_matrix; 
+            break;
             
         case SDLK_2:
             mode4 = eRenderMode4::MULTIPLE_ENTITIES;
