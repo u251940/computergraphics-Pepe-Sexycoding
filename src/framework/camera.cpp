@@ -20,21 +20,21 @@ Vector3 Camera::GetLocalVector(const Vector3& v)
 
 Vector3 Camera::ProjectVector(Vector3 pos)
 {
-	Vector4 pos4 = Vector4(pos.x, pos.y, pos.z, 1.0);
-	Vector4 result = viewprojection_matrix * pos4;
-	if (type == ORTHOGRAPHIC)
-		return result.GetVector3();
-	else
-		return result.GetVector3() / result.w;
+    Vector4 pos4 = Vector4(pos.x, pos.y, pos.z, 1.0);
+    Vector4 result = viewprojection_matrix * pos4;
+    if (type == ORTHOGRAPHIC)
+        return result.GetVector3();
+    else
+        return result.GetVector3() / result.w;
 }
 
 void Camera::Rotate(float angle, const Vector3& axis)
 {
-	Matrix44 R;
-	R.MakeRotationMatrix(angle, axis);
-	Vector3 new_front = R * (center - eye);
-	center = eye + new_front;
-	UpdateViewMatrix();
+    Matrix44 R;
+    R.MakeRotationMatrix(angle, axis);
+    Vector3 new_front = R * (center - eye);
+    center = eye + new_front;
+    UpdateViewMatrix();
 }
 
 void Camera::Move(Vector3 delta)

@@ -580,7 +580,7 @@ void Image::DrawTriangleInterpolated(const Vector3& p0, const Vector3& p1, const
             float u1 = ((p2.y - p0.y)*(x - p2.x) + (p0.x - p2.x)*(y - p2.y))/denom;
             float u2 = 1 - u0 - u1;
             // interpolate UV
-            Vector2 uv_pixel = uv0 * u0 + uv1 * u1 + uv2 * u2;
+            Vector2 uv_pixel = (uv0 * u0 + uv1 * u1 + uv2 * u2)/(u0+u1+u2);
 
             // map to texture coordinates
             int texX = clamp(int(uv_pixel.x * (texture.width - 1)), 0, texture.width - 1);

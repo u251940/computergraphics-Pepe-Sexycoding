@@ -252,10 +252,12 @@ void Application::OnMouseButtonDown( SDL_MouseButtonEvent event )
 	if (event.button == SDL_BUTTON_LEFT) {
         std::cout << "DRAGGING TRUE\n";
         dragging = true;
+        mouse_state = 1;
     }
 	if (event.button == SDL_BUTTON_RIGHT) {
 		std::cout << "DRAGGING TRUE\n";
 		dragging = true;
+        mouse_state = 3;
 	}
 }
 
