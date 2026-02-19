@@ -9,6 +9,7 @@
 #include "image.h"
 #include "particle.h"
 #include "Entity.h"
+#include "shader.h"
 
 //including the new Button class
 #include "Button.h"
@@ -26,6 +27,8 @@ public:
     Entity* entity2 = nullptr;
     Entity* entity3 = nullptr;
     eRenderMode4 mode4;
+    Shader* shader = nullptr;
+    Mesh* mesh = nullptr;
 
 	SDL_Window* window = nullptr;
 	int window_width;

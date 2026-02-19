@@ -33,7 +33,7 @@ Application::~Application()
 void Application::Init(void)
 {
 	std::cout << "Initiating app..." << std::endl;
-    entity = new Entity("/meshes/anna.obj", "/textures/anna_color_specular.tga", true, false, false);
+    /*entity = new Entity("/meshes/anna.obj", "/textures/anna_color_specular.tga", true, false, false);
     entity2 = new Entity("/meshes/lee.obj", "/textures/lee_color_specular.tga", false, true, true);
     entity3 = new Entity("/meshes/cleo.obj", "/textures/cleo_color_specular.tga", false, true, false);
     entity->mode1 = eRenderMode1::TRIANGLES_INTERPOLATED;
@@ -76,20 +76,24 @@ void Application::Init(void)
 	Scale.MakeScaleMatrix(5, 5, 5);
 	Translation.MakeTranslationMatrix(0, 0, 0);
 
-	entity->model_matrix = entity->model_matrix * Translation * Scale;
+	entity->model_matrix = entity->model_matrix * Translation * Scale;*/ //Lab 2
     // Create camera
     camera = new Camera();
     camera->LookAt(Vector3(0,0,5), Vector3(0,0,0), Vector3(0,1,0));
     camera->SetPerspective(50.0f, (float)window_width/window_height, 0.1f, 100.0f);
 	//camera->SetOrthographic(-10, 10, -10, 10, 0.2f, 50.0f);
     distance_to_target = (camera->eye - camera->center).Length();
+    
+    mesh = new Mesh();
+    mesh->CreateQuad();
+    shader = Shader::Get("/shaders/quad.vs", "/shaders/quad.fs", nullptr);
 }
 
 // Render one frame
 void Application::Render(void)
 {
     
-    framebuffer.Fill(Color::BLACK);
+    /*framebuffer.Fill(Color::BLACK);
     zbuffer.Fill(std::numeric_limits<float>::infinity());
     entity->Render(&framebuffer, camera, Color::WHITE, &zbuffer);
     if(mode4 == eRenderMode4::MULTIPLE_ENTITIES){
@@ -97,7 +101,11 @@ void Application::Render(void)
         entity3->Render(&framebuffer, camera, Color::WHITE, &zbuffer);
     }
     
-    framebuffer.Render();
+    framebuffer.Render();*/ //Lab 2
+    
+    shader->Enable();
+    mesh->Render();
+    shader->Disable();
 }
 
 // Called after render
