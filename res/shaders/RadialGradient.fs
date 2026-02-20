@@ -1,4 +1,5 @@
 
+uniform vec2 resolution;
 
 
 void main(){
