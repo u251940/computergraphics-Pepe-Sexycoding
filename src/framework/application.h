@@ -36,6 +36,30 @@ public:
 
 	float time;
 
+	//Visualization
+
+	//Current displayed task
+	enum class Task {
+		QUAD,
+		FORMULAS,
+		FILTERS,
+		TRANSFORMATIONS
+
+	};
+	Task currentTask;
+
+	//Current displayed sub task
+	enum class subTask {
+		A,
+		B,
+		C,
+		D,
+		E,
+		F
+	};
+
+	subTask currentSubTask;
+
 	// Input
 	const Uint8* keystate;
 	int mouse_state; // Tells which buttons are pressed

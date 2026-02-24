@@ -47,7 +47,9 @@ void Application::Init(void)
     mesh->CreateQuad();
 
 
-    shader = Shader::Get("/shaders/quad.vs", "/shaders/Checkerboard.fs");
+    shader = Shader::Get("/shaders/quad.vs", "/shaders/quad.fs");
+
+    currentTask = Task::QUAD;
 }
 
 // Render one frame
@@ -64,15 +66,7 @@ void Application::Render(void)
 // Called after render
 void Application::Update(float seconds_elapsed)
 {
-    if (mode4 == eRenderMode4::MULTIPLE_ENTITIES) {
-        entity->Update(seconds_elapsed);
-        entity2->Update(seconds_elapsed);
-        entity3->Update(seconds_elapsed);
-    }
 
-    //if (mode4 == eRenderMode4::SINGLE_ENTITY) {
-
-    //}
 }
 
 //keyboard press event 
@@ -82,22 +76,148 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
     switch (event.keysym.sym) {
     case SDLK_ESCAPE: exit(0); break; // ESC key, kill the app
 
-        //Texture and phong interactivity
-    case SDLK_t: {}
 
-    case SDLK_z: {}
+     //---Task and subtask interactivity---
+    case SDLK_a: {
+    
+        if (currentTask == Task::FORMULAS) {
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/ColorGradient.fs");
 
-    case SDLK_c: {}
+            break;
+        }
+
+        else if (currentTask == Task::FILTERS) {
+            //Code to be written once feature implemented
+
+            break;
+        }
+
+        else if (currentTask == Task::TRANSFORMATIONS) {
+            //Code to be written once freature implemented
+
+            break;
+        }
 
 
+        else break;
+    }
+
+    case SDLK_b: {
+
+        if (currentTask == Task::FORMULAS) {
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/RadialGradient.fs");
+
+            break;
+        }
+
+        else if (currentTask == Task::FILTERS) {
+            //Code to be written once feature implemented
+
+            break;
+        }
+
+        else if (currentTask == Task::TRANSFORMATIONS) {
+            //Code to be written once freature implemented
+
+            break;
+        }
+
+
+        else break;
+    }
+
+    case SDLK_c: {
+        if (currentTask == Task::FORMULAS) {
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/Grid.fs");
+
+            break;
+        }
+
+        else if (currentTask == Task::FILTERS) {
+            //Code to be written once feature implemented
+
+            break;
+        }
+
+        else if (currentTask == Task::TRANSFORMATIONS) {
+            //Code to be written once freature implemented
+
+            break;
+        }
+
+
+        else break;
+    }
                //Camera Interactivity
-    case SDLK_n: {}
+    case SDLK_d: {
+
+        if (currentTask == Task::FORMULAS) {
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/ColorGrid.fs");
+
+            break;
+        }
+
+        else if (currentTask == Task::FILTERS) {
+            //Code to be written once feature implemented
+
+            break;
+        }
+
+        else if (currentTask == Task::TRANSFORMATIONS) {
+            //Code to be written once freature implemented
+
+            break;
+        }
 
 
-    case SDLK_f: {}
+        else break;
+    }
+
+    case SDLK_e: {
+        if (currentTask == Task::FORMULAS) {
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/Checkerboard.fs");
+
+            break;
+        }
+
+        else if (currentTask == Task::FILTERS) {
+            //Code to be written once feature implemented
+
+            break;
+        }
+
+        else if (currentTask == Task::TRANSFORMATIONS) {
+            //Code to be written once freature implemented
+
+            break;
+        }
 
 
-    case SDLK_v: {}
+        else break;
+    }
+
+    case SDLK_f: {
+        if (currentTask == Task::FORMULAS) {
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/Sinusoid.fs");
+
+            break;
+        }
+
+        else if (currentTask == Task::FILTERS) {
+            //Code to be written once feature implemented
+
+            break;
+        }
+
+        else if (currentTask == Task::TRANSFORMATIONS) {
+            //Code to be written once freature implemented
+
+            break;
+        }
+
+
+        else break;
+    }
 
 
     case SDLK_PLUS: {}
@@ -106,24 +226,49 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
     case SDLK_MINUS: {}
 
 
-    case SDLK_1: {}
-
-
-    case SDLK_2: {}
+    case SDLK_1: {
+        if (currentTask == Task::QUAD) break;
+        currentTask = Task::QUAD;
+        shader = Shader::Get("/shaders/quad.vs", "/shaders/quad.fs");
+        break;
     }
+
+
+    case SDLK_2: {
+        if (currentTask == Task::FORMULAS) break;
+
+        currentTask = Task::FORMULAS;
+        shader = Shader::Get("/shaders/quad.vs", "/shaders/ColorGradient.fs");
+        break;
+    }
+
+    case SDLK_3: {
+        if (currentTask == Task::FILTERS) break;
+        currentTask = Task::FILTERS;
+        //Code to be written once feature implemented
+
+        break;
+    }
+
+    case SDLK_4: {
+        if (currentTask == Task::TRANSFORMATIONS) break;
+        currentTask = Task::TRANSFORMATIONS;
+        //Code to be written once feature implemented
+
+        break;
+    }
+    }
+
+ 
 }
 
 void Application::OnMouseButtonDown( SDL_MouseButtonEvent event )
 {
 	if (event.button == SDL_BUTTON_LEFT) {
-        std::cout << "DRAGGING TRUE\n";
-        dragging = true;
-        mouse_state = 1;
+
     }
 	if (event.button == SDL_BUTTON_RIGHT) {
-		std::cout << "DRAGGING TRUE\n";
-		dragging = true;
-        mouse_state = 3;
+
 	}
 }
 
