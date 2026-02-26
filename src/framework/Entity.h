@@ -7,6 +7,7 @@
 #include "mesh.h"
 #include "image.h"
 #include "rendermodes.h"
+#include "shader.h"
 
 #ifndef ENTITY_H
 #define ENTITY_H
@@ -14,7 +15,10 @@
 class Entity {
 public:
     Mesh * mesh = new Mesh();
-    Image * texture = new Image();
+    Texture * texture = new Texture();
+    Texture * normal = new Texture();
+    
+    Shader* shader = nullptr;
 
     Matrix44 model_matrix;
 
@@ -35,10 +39,12 @@ public:
     
     Entity(const char* filenameMesh);
     Entity(const char* filenameMesh, const char* filenameTexture, bool Rotation, bool Translation, bool Size);
+    Entity(const char* filenameMesh, const char* filenameTexture);
     void Render(Image* framebuffer, Camera* camera, const Color& c, FloatImage* zbuffer);
     void Update(float seconds_elapsed);
 
     void Update2(Matrix44 m);
+    void Render(Camera* camera);
 };
 
 #endif // ENTITY_H

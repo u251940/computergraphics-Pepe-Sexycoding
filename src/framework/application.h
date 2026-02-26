@@ -44,8 +44,8 @@ public:
 		QUAD,
 		FORMULAS,
 		FILTERS,
-		TRANSFORMATIONS
-
+		TRANSFORMATIONS,
+        MESH
 	};
 	Task currentTask;
 

@@ -15,15 +15,25 @@ Entity::Entity(const char* filenameMesh, const char* filenameTexture, bool Rotat
     mesh->LoadOBJ(filenameMesh);
     model_matrix.SetIdentity();
     isFilled = false;
-    texture->LoadTGA(filenameTexture, true);
+    texture = Texture::Get(filenameTexture);
     mode3 = eRenderMode3::TEXTURIZED;
     uRotation = Rotation;
     uTranslation = Translation;
     uSize = Size;
 };
 
+Entity::Entity(const char* filenameMesh, const char* filenameTexture) {
+    mesh->LoadOBJ(filenameMesh);
+    model_matrix.SetIdentity();
+    isFilled = false;
+    texture = Texture::Get(filenameTexture);
+    
+    if(!texture || texture->texture_id == 0){
+        std::cout << "Failed to load texture: " << filenameTexture << std::endl;
+    }
+};
 
-void Entity::Render(Image* framebuffer, Camera* camera, const Color& c, FloatImage* zbuffer) {
+/*void Entity::Render(Image* framebuffer, Camera* camera, const Color& c, FloatImage* zbuffer) {
     
     //Set to not textured if no texture was loaded
     if(texture->pixels == NULL){
@@ -175,5 +185,19 @@ void Entity::Update(float seconds_elapsed)
 void Entity::Update2(Matrix44 m) {
     model_matrix = m * model_matrix;
 
-};
+};*/
 
+void Entity::Render(Camera* camera) {
+    shader->Enable();
+    shader->SetMatrix44("u_model", model_matrix);
+    shader->SetMatrix44("u_viewprojection", camera->viewprojection_matrix);
+
+    // Disable unused textures
+    shader->SetUniform1("u_useTexture", texture != nullptr);
+
+    if(texture && texture->texture_id != 0){
+        texture->Bind();
+    }
+    mesh->Render();
+    shader->Disable();
+};

@@ -62,6 +62,9 @@ void Application::Init(void)
     currentTask = Task::QUAD;
     
     time = 0.0f;
+    
+    entity = new Entity("meshes/anna.obj", "textures/anna_color_specular.tga");
+    entity->shader = Shader::Get("/shaders/raster.vs", "/shaders/raster.fs");
 }
 
 // Render one frame
@@ -71,6 +74,7 @@ void Application::Render(void)
     
     shader->Enable();
     shader->SetVector2("resolution", Vector2(window_width, window_height));
+    glDisable(GL_DEPTH_TEST);
     if(currentTask == Task::TRANSFORMATIONS || currentTask == Task::FILTERS){
         if(texture) texture->Bind();
         shader->SetUniform1("u_useTexture", true);
@@ -78,12 +82,19 @@ void Application::Render(void)
         shader->SetMatrix44("view", camera->view_matrix);
         shader->SetMatrix44("projection", camera->projection_matrix);
         shader->SetTexture("u_texture", texture);
+        mesh->Render();
     }
     else{
         shader->SetUniform1("u_useTexture", false);
+        mesh->Render();
     }
-    mesh->Render();
     shader->Disable();
+    if(currentTask == Task::MESH){
+        shader->SetUniform1("u_useTexture", true);
+        glEnable(GL_DEPTH_TEST);
+        glDepthFunc(GL_LESS);
+        entity->Render(camera);
+    }
 }
 
 // Called after render
@@ -101,6 +112,18 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
 
 
      //---Task and subtask interactivity---
+    case SDLK_l: {
+        if (currentTask == Task::MESH) {
+            currentTask = Task::FORMULAS;
+            break;
+        }
+        
+        else {
+            currentTask = Task::MESH;
+            break;
+        }
+    }
+            
     case SDLK_a: {
     
         if (currentTask == Task::FORMULAS) {
@@ -241,7 +264,6 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
 
         else break;
     }
-
 
     case SDLK_PLUS: {}
 

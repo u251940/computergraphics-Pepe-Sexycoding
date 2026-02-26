@@ -87,7 +87,7 @@ bool Texture::Load(const char* filename, bool mipmaps)
 		this->filename = sfullPath;
 		Create(tgainfo->width, tgainfo->height, tgainfo->bpp == 24 ? GL_BGR : GL_BGRA, GL_UNSIGNED_BYTE, mipmaps, tgainfo->data, (tgainfo->bpp == 24 ? 3 : 4));
 
-		delete tgainfo->data;
+		free(tgainfo->data);
 		delete tgainfo;
 		return true;
 	}
