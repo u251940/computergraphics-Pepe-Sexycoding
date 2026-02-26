@@ -28,6 +28,8 @@ Application::~Application()
     delete entity2;
     delete entity3;
     delete camera;
+    delete texture;
+    delete shader;
 }
 
 void Application::Init(void)
@@ -48,8 +50,18 @@ void Application::Init(void)
 
 
     shader = Shader::Get("/shaders/quad.vs", "/shaders/quad.fs");
-
+    texture = Texture::Get("images/fruits.png");
+    if(!texture){
+        std::cout << "ERROR: Texture failed to load!" << std::endl;
+        return; // Stop, do not continue
+    }
+    if(!shader){
+        std::cout << "ERROR: Shader failed to load!" << std::endl;
+        return;
+    }
     currentTask = Task::QUAD;
+    
+    time = 0.0f;
 }
 
 // Render one frame
@@ -59,6 +71,17 @@ void Application::Render(void)
     
     shader->Enable();
     shader->SetVector2("resolution", Vector2(window_width, window_height));
+    if(currentTask == Task::TRANSFORMATIONS || currentTask == Task::FILTERS){
+        if(texture) texture->Bind();
+        shader->SetUniform1("u_useTexture", true);
+        shader->SetUniform1("time", time);
+        shader->SetMatrix44("view", camera->view_matrix);
+        shader->SetMatrix44("projection", camera->projection_matrix);
+        shader->SetTexture("u_texture", texture);
+    }
+    else{
+        shader->SetUniform1("u_useTexture", false);
+    }
     mesh->Render();
     shader->Disable();
 }
@@ -66,7 +89,7 @@ void Application::Render(void)
 // Called after render
 void Application::Update(float seconds_elapsed)
 {
-
+    time += seconds_elapsed;
 }
 
 //keyboard press event 
@@ -93,7 +116,7 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
         }
 
         else if (currentTask == Task::TRANSFORMATIONS) {
-            //Code to be written once freature implemented
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/ChromaticAberration.fs");
 
             break;
         }
@@ -117,7 +140,7 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
         }
 
         else if (currentTask == Task::TRANSFORMATIONS) {
-            //Code to be written once freature implemented
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/Rotate.fs");
 
             break;
         }
@@ -245,7 +268,7 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
     case SDLK_3: {
         if (currentTask == Task::FILTERS) break;
         currentTask = Task::FILTERS;
-        //Code to be written once feature implemented
+        shader = Shader::Get("/shaders/quad.vs", "/shaders/quad.fs");
 
         break;
     }
@@ -253,7 +276,7 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
     case SDLK_4: {
         if (currentTask == Task::TRANSFORMATIONS) break;
         currentTask = Task::TRANSFORMATIONS;
-        //Code to be written once feature implemented
+        shader = Shader::Get("/shaders/quad.vs", "/shaders/quad.fs");
 
         break;
     }

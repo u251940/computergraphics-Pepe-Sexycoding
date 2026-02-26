@@ -29,6 +29,7 @@ public:
     eRenderMode4 mode4;
     Shader* shader = nullptr;
     Mesh* mesh = nullptr;
+    Texture* texture = nullptr;
 
 	SDL_Window* window = nullptr;
 	int window_width;
