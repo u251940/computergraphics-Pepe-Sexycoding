@@ -59,6 +59,7 @@ public:
 		F
 	};
 
+
 	subTask currentSubTask;
 
 	// Input

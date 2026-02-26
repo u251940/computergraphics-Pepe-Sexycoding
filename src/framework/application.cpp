@@ -37,7 +37,6 @@ void Application::Init(void)
 	std::cout << "Initiating app..." << std::endl;
 
 
-
     // Create camera
     camera = new Camera();
     camera->LookAt(Vector3(0,0,5), Vector3(0,0,0), Vector3(0,1,0));
@@ -48,6 +47,8 @@ void Application::Init(void)
     mesh = new Mesh();
     mesh->CreateQuad();
 
+    //Initializing current task
+    currentTask = Task::FILTERS;
 
     shader = Shader::Get("/shaders/quad.vs", "/shaders/quad.fs");
     texture = Texture::Get("images/fruits.png");
@@ -67,10 +68,10 @@ void Application::Init(void)
 // Render one frame
 void Application::Render(void)
 {
-    
-    
     shader->Enable();
     shader->SetVector2("resolution", Vector2(window_width, window_height));
+
+    //Transformations
     if(currentTask == Task::TRANSFORMATIONS || currentTask == Task::FILTERS){
         if(texture) texture->Bind();
         shader->SetUniform1("u_useTexture", true);
@@ -82,6 +83,17 @@ void Application::Render(void)
     else{
         shader->SetUniform1("u_useTexture", false);
     }
+
+
+    if (currentTask == Task::FILTERS && texture != nullptr) {
+        shader->SetTexture("u_texture", texture);
+        shader->SetVector2("resolution", Vector2(window_width, window_height));
+
+    }
+
+    //Filters
+ 
+
     mesh->Render();
     shader->Disable();
 }
@@ -110,7 +122,7 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
         }
 
         else if (currentTask == Task::FILTERS) {
-            //Code to be written once feature implemented
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/BlackWhite.fs");
 
             break;
         }
@@ -134,7 +146,8 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
         }
 
         else if (currentTask == Task::FILTERS) {
-            //Code to be written once feature implemented
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/Negative.fs");
+
 
             break;
         }
@@ -157,7 +170,7 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
         }
 
         else if (currentTask == Task::FILTERS) {
-            //Code to be written once feature implemented
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/YellowFilter.fs");
 
             break;
         }
@@ -181,7 +194,7 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
         }
 
         else if (currentTask == Task::FILTERS) {
-            //Code to be written once feature implemented
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/Burned.fs");
 
             break;
         }
@@ -204,7 +217,7 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
         }
 
         else if (currentTask == Task::FILTERS) {
-            //Code to be written once feature implemented
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/Focused.fs");
 
             break;
         }
@@ -227,7 +240,7 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
         }
 
         else if (currentTask == Task::FILTERS) {
-            //Code to be written once feature implemented
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/Blurr.fs");
 
             break;
         }
@@ -268,7 +281,7 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
     case SDLK_3: {
         if (currentTask == Task::FILTERS) break;
         currentTask = Task::FILTERS;
-        shader = Shader::Get("/shaders/quad.vs", "/shaders/quad.fs");
+        shader = Shader::Get("/shaders/quad.vs", "/shaders/BlackWhite.fs");
 
         break;
     }
