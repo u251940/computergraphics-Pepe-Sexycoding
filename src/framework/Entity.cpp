@@ -5,6 +5,7 @@
 
 
 Entity::Entity(const char* filenameMesh){
+    mesh = new Mesh();
     mesh->LoadOBJ(filenameMesh);
     model_matrix.SetIdentity();
     isFilled = false;
@@ -12,6 +13,7 @@ Entity::Entity(const char* filenameMesh){
 
 
 Entity::Entity(const char* filenameMesh, const char* filenameTexture, bool Rotation, bool Translation, bool Size){
+    mesh = new Mesh();
     mesh->LoadOBJ(filenameMesh);
     model_matrix.SetIdentity();
     isFilled = false;
@@ -23,6 +25,7 @@ Entity::Entity(const char* filenameMesh, const char* filenameTexture, bool Rotat
 };
 
 Entity::Entity(const char* filenameMesh, const char* filenameTexture) {
+    mesh = new Mesh();
     mesh->LoadOBJ(filenameMesh);
     model_matrix.SetIdentity();
     isFilled = false;
@@ -195,8 +198,8 @@ void Entity::Render(Camera* camera) {
     // Disable unused textures
     shader->SetUniform1("u_useTexture", texture != nullptr);
 
-    if(texture && texture->texture_id != 0){
-        texture->Bind();
+    if(texture) {
+        shader->SetTexture("u_texture", texture);
     }
     mesh->Render();
     shader->Disable();

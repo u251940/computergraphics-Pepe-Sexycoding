@@ -101,7 +101,6 @@ void Application::Render(void)
     mesh->Render();
     shader->Disable();
     if(currentTask == Task::MESH){
-        shader->SetUniform1("u_useTexture", true);
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
         entity->Render(camera);

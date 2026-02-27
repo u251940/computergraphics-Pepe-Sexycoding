@@ -14,9 +14,9 @@
 
 class Entity {
 public:
-    Mesh * mesh = new Mesh();
-    Texture * texture = new Texture();
-    Texture * normal = new Texture();
+    Mesh * mesh;
+    Texture * texture;
+    Texture * normal;
     
     Shader* shader = nullptr;
 
