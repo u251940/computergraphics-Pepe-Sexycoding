@@ -71,35 +71,40 @@ void Application::Init(void)
 // Render one frame
 void Application::Render(void)
 {
-    shader->Enable();
-    shader->SetVector2("resolution", Vector2(window_width, window_height));
-    glDisable(GL_DEPTH_TEST);
-    if(currentTask == Task::TRANSFORMATIONS || currentTask == Task::FILTERS){
-        if(texture) texture->Bind();
-        shader->SetUniform1("u_useTexture", true);
-        shader->SetUniform1("time", time);
-        shader->SetMatrix44("view", camera->view_matrix);
-        shader->SetMatrix44("projection", camera->projection_matrix);
-        shader->SetTexture("u_texture", texture);
-        mesh->Render();
-    }
-    else{
-        shader->SetUniform1("u_useTexture", false);
-        mesh->Render();
-    }
-
-
-    if (currentTask == Task::FILTERS && texture != nullptr) {
-        shader->SetTexture("u_texture", texture);
+    if(currentTask != Task::MESH){
+        shader->Enable();
         shader->SetVector2("resolution", Vector2(window_width, window_height));
+        glDisable(GL_DEPTH_TEST);
+        if(currentTask == Task::TRANSFORMATIONS || currentTask == Task::FILTERS){
+            if(texture) shader->SetTexture("u_texture", texture);
+            shader->SetUniform1("u_useTexture", true);
+            shader->SetUniform1("time", time);
+            shader->SetMatrix44("view", camera->view_matrix);
+            shader->SetMatrix44("projection", camera->projection_matrix);
+            shader->SetTexture("u_texture", texture);
+            mesh->Render();
+        }
+        else{
+            shader->SetUniform1("u_useTexture", false);
+            mesh->Render();
+        }
 
+
+        if (currentTask == Task::FILTERS && texture != nullptr) {
+            shader->SetTexture("u_texture", texture);
+            shader->SetVector2("resolution", Vector2(window_width, window_height));
+
+        }
+        
+        mesh->Render();
+        shader->Disable();
     }
+    
 
     //Filters
  
 
-    mesh->Render();
-    shader->Disable();
+    
     if(currentTask == Task::MESH){
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
