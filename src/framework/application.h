@@ -10,6 +10,8 @@
 #include "particle.h"
 #include "Entity.h"
 #include "shader.h"
+#include "Light.h"
+#include "Material.h"
 
 //including the new Button class
 #include "Button.h"
@@ -61,6 +63,14 @@ public:
 
 
 	subTask currentSubTask;
+
+	//Lab5 Attributes
+	std::vector<Entity> Entities;
+	std::vector<Light> Lights;
+
+	float ambientIntensity;
+
+
 
 	// Input
 	const Uint8* keystate;

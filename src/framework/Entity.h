@@ -35,6 +35,12 @@ public:
     float totalTime = 0;
     Matrix44 base_model_matrix;
     bool baseSaved = false;
+
+
+    //Lab5 Attributes
+    Matrix44 modelMatrix;
+    Mesh mesh;
+    Material material;
     
     
     Entity(const char* filenameMesh);
