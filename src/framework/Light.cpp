@@ -2,5 +2,5 @@
 
 Light::Light(Vector3 p, float i) {
 	this->position = p;
-	this->Intensity = i;
+	this->intensity = i;
 }	

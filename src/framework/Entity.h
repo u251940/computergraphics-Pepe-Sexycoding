@@ -39,18 +39,22 @@ public:
 
 
     //Lab5 Attributes
-    Matrix44 modelMatrix
-    Material material;
+    Matrix44 modelMatrix;
+    Material * material;
     
     
     Entity(const char* filenameMesh);
-    Entity(const char* filenameMesh, const char* filenameTexture, bool Rotation, bool Translation, bool Size);
     Entity(const char* filenameMesh, const char* filenameTexture);
+
+    Entity(const char* filenameMesh, const char* filenameTexture, Material &terial);
+
     void Render(Image* framebuffer, Camera* camera, const Color& c, FloatImage* zbuffer);
     void Update(float seconds_elapsed);
 
     void Update2(Matrix44 m);
-    void Render(sUniformData& uniformsData);
+    void Render(struct sUniformData& uniformData);
+    void Render(Camera * camera);
+
 };
 
 #endif // ENTITY_H

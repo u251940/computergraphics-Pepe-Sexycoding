@@ -13,17 +13,7 @@ Entity::Entity(const char* filenameMesh){
 };
 
 
-Entity::Entity(const char* filenameMesh, const char* filenameTexture, bool Rotation, bool Translation, bool Size){
-    mesh = new Mesh();
-    mesh->LoadOBJ(filenameMesh);
-    model_matrix.SetIdentity();
-    isFilled = false;
-    texture = Texture::Get(filenameTexture);
-    mode3 = eRenderMode3::TEXTURIZED;
-    uRotation = Rotation;
-    uTranslation = Translation;
-    uSize = Size;
-};
+
 
 Entity::Entity(const char* filenameMesh, const char* filenameTexture) {
     mesh = new Mesh();
@@ -34,6 +24,20 @@ Entity::Entity(const char* filenameMesh, const char* filenameTexture) {
     
     if(!texture || texture->texture_id == 0){
         std::cout << "Failed to load texture: " << filenameTexture << std::endl;
+    }
+};
+
+Entity::Entity(const char* filenameMesh, const char* filenameTexture, Material &material) {
+    mesh = new Mesh();
+    mesh->LoadOBJ(filenameMesh);
+    model_matrix.SetIdentity();
+    isFilled = false;
+    texture = Texture::Get(filenameTexture);
+
+    if (!texture || texture->texture_id == 0) {
+        std::cout << "Failed to load texture: " << filenameTexture << std::endl;
+
+        material = material;
     }
 };
 
@@ -191,15 +195,31 @@ void Entity::Update2(Matrix44 m) {
 
 };*/
 
-void Entity::Render(sUniformData& uniformData) {
+void Entity::Render(struct sUniformData& uniformData){
     uniformData.model_matrix = this->modelMatrix;
-    
-    uniformData.material->Enable(uniformData);
 
+    this->material->Enable(uniformData);
+    
     if (this->mesh) {
         this->mesh->Render();
     }
-
-    this->material.Disable();
+    
+    this->material->Disable();
     
 };
+
+void Entity::Render(Camera* camera) {
+    shader->Enable();
+    shader->SetMatrix44("u_model", model_matrix);
+    shader->SetMatrix44("u_viewprojection", camera->viewprojection_matrix);
+
+    // Disable unused textures
+    shader->SetUniform1("u_useTexture", texture != nullptr);
+
+    if (texture) {
+        shader->SetTexture("u_texture", texture);
+    }
+
+    mesh->Render();
+    shader->Disable
+}

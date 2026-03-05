@@ -15,7 +15,6 @@ typedef struct {
 	Matrix44 viewProjectionMatrix;
 	float ambientLight;
 	sLight sceneLight;
-	Material material;
 } sUniformData;
 
 
@@ -43,6 +42,8 @@ public:
 
 	//Methods
 	Material(Shader* shader, Texture* texture, Vector3 colorComponents, float shininess);
+
+	Material();
 
 	void Enable(const sUniformData& uniformData);
 
