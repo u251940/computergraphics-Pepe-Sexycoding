@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "Material.h"
 #include <vector> // Correct header
 #include <iostream>
 
@@ -190,17 +191,15 @@ void Entity::Update2(Matrix44 m) {
 
 };*/
 
-void Entity::Render(Camera* camera) {
-    shader->Enable();
-    shader->SetMatrix44("u_model", model_matrix);
-    shader->SetMatrix44("u_viewprojection", camera->viewprojection_matrix);
+void Entity::Render(sUniformData& uniformData) {
+    uniformData.model_matrix = this->modelMatrix;
+    
+    uniformData.material->Enable(uniformData);
 
-    // Disable unused textures
-    shader->SetUniform1("u_useTexture", texture != nullptr);
-
-    if(texture) {
-        shader->SetTexture("u_texture", texture);
+    if (this->mesh) {
+        this->mesh->Render();
     }
-    mesh->Render();
-    shader->Disable();
+
+    this->material.Disable();
+    
 };

@@ -2,9 +2,21 @@
 
 #include "main/includes.h"
 #include "framework.h"
+#include "Light.h"
 #include "shader.h"
 
+typedef struct {
+	Vector3 position;
+	float intensity;
+} sLight;
 
+typedef struct {
+	Matrix44 model_matrix;
+	Matrix44 viewProjectionMatrix;
+	float ambientLight;
+	sLight sceneLight;
+	Material material;
+} sUniformData;
 
 
 class Material {
@@ -19,21 +31,20 @@ class Material {
 	float shininess;
 
 	//sLight struct
-	typedef struct {
-		Vector3 position;
-		float intensity;
-	} sLight;
+
 
 	sLight sLight;
 
-	
+	//sUniformData
 
 
+public:
+	sUniformData uniformData;
 
 	//Methods
 	Material(Shader* shader, Texture* texture, Vector3 colorComponents, float shininess);
 
-	void Enable();
+	void Enable(const sUniformData& uniformData);
 
 	void Disable();
 

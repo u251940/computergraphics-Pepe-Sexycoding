@@ -8,6 +8,7 @@
 #include "image.h"
 #include "rendermodes.h"
 #include "shader.h"
+#include "Material.h"
 
 #ifndef ENTITY_H
 #define ENTITY_H
@@ -38,8 +39,7 @@ public:
 
 
     //Lab5 Attributes
-    Matrix44 modelMatrix;
-    Mesh mesh;
+    Matrix44 modelMatrix
     Material material;
     
     
@@ -50,7 +50,7 @@ public:
     void Update(float seconds_elapsed);
 
     void Update2(Matrix44 m);
-    void Render(Camera* camera);
+    void Render(sUniformData& uniformsData);
 };
 
 #endif // ENTITY_H
