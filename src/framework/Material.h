@@ -5,51 +5,37 @@
 #include "Light.h"
 #include "shader.h"
 
-typedef struct {
-	Vector3 position;
-	float intensity;
-} sLight;
+struct sLight {
+    Vector3 position;
+    float intensity;
+};
 
-typedef struct {
-	Matrix44 model_matrix;
-	Matrix44 viewProjectionMatrix;
-	float ambientLight;
-	sLight sceneLight;
-} sUniformData;
-
+struct sUniformData {
+    Matrix44 model_matrix;
+    Matrix44 viewProjectionMatrix;
+    float ambientLight;
+    sLight sceneLight;
+};
 
 class Material {
-	//Attributes
-	Shader* shader;
-	Texture* texture;
+    
+    Shader* shader;
+    Texture* texture;
 
-	Vector3 colorComponents;
+    Vector3 colorComponents;
+    Vector3 kCoefficients;
+    float shininess;
 
-	Vector3 kCoefficients;
-
-	float shininess;
-
-	//sLight struct
-
-
-	sLight sLight;
-
-	//sUniformData
-
+    sLight light;
 
 public:
-	sUniformData uniformData;
+    sUniformData uniforms;
 
-	//Methods
-	Material(Shader* shader, Texture* texture, Vector3 colorComponents, float shininess);
+    // Methods
+    Material(Shader* shader, Texture* texture, Vector3 colorComponents, float shininess);
+    Material();
 
-	Material();
-
-	void Enable(const sUniformData& uniformData);
-
-	void Disable();
-
-	void setLight(Vector3 position, float intensity);
-
-
+    void Enable(const sUniformData& uniformData);
+    void Disable();
+    void setLight(Vector3 position, float intensity);
 };

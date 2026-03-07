@@ -40,9 +40,9 @@ void Material::Disable() {
 }
 
 void Material::setLight(Vector3 position, float intensity) {
-	this->sLight.position = position;
+	this->light.position = position;
 
-	this->sLight.intensity = intensity;
+	this->light.intensity = intensity;
 }
 
 

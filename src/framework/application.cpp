@@ -71,7 +71,7 @@ void Application::Init(void)
 // Render one frame
 void Application::Render(void)
 {
-    if(currentTask != Task::MESH){
+  if(currentTask != Task::MESH){
         shader->Enable();
         shader->SetVector2("resolution", Vector2(window_width, window_height));
         glDisable(GL_DEPTH_TEST);
@@ -98,13 +98,9 @@ void Application::Render(void)
         
         mesh->Render();
         shader->Disable();
-    }
-    
+    }  
 
-    //Filters
- 
-
-    
+    //Filters    
     if(currentTask == Task::MESH){
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);

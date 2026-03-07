@@ -221,5 +221,5 @@ void Entity::Render(Camera* camera) {
     }
 
     mesh->Render();
-    shader->Disable
+    shader->Disable();
 }
