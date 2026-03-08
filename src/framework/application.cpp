@@ -69,20 +69,20 @@ void Application::Init(void)
 
 //Material initialization    
     Material* myMaterial = new Material();
-    myMaterial->shader = Shader::Get("shaders/Lab5/Gouraud.vs", "shaders/Lab5/Gouraud.fs");
+    myMaterial->shader = Shader::Get("shaders/Lab5/Phong.vs", "shaders/Lab5/Phong.fs");
 
-    myMaterial->colorComponents = Vector3(1.0f, 0.5f, 0.2f); 
-    myMaterial->kCoefficients = Vector3(0.2f, 0.1f, 0.05f);
-    myMaterial->shininess = 20.0f;
+    myMaterial->colorComponents = Vector3(1.0f, 0.4f, 0.32f); 
+    myMaterial->kCoefficients = Vector3(0.2f, 0.1f, 0.12f);
+    myMaterial->shininess = 40.0f;
 
     entity = new Entity("meshes/anna.obj", myMaterial);
     entity->model_matrix.SetIdentity();
 
     sLight mainLight;
-    mainLight.position = Vector3(20.0f, 20.0f, 20.0f); 
+    mainLight.position = Vector3(15.0f, 15.0f, 15.0f); 
 
 
-    mainLight.intensity = 20.0f;
+    mainLight.intensity = 5000.0f;
 
     Lights.push_back(mainLight);
 
@@ -316,9 +316,14 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
 
 
     case SDLK_g: {
-        if (currentTask == Task::MESH){
-        entity->material->shader->Get("shaders/Lab5/Gouraud.vs", "shaders/Lab5/Gouraud.fs");
-        }
+        if (currentTask == Task::MESH)
+            entity->material->shader = Shader::Get("shaders/Lab5/Gouraud.vs", "shaders/Lab5/Gouraud.fs");
+        break;
+    }
+
+    case SDLK_p: {
+        if (currentTask == Task::MESH)
+            entity->material->shader = Shader::Get("shaders/Lab5/Phong.vs", "shaders/Lab5/Phong.fs");
         break;
     }
 

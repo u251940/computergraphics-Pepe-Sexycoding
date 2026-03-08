@@ -50,9 +50,7 @@ void main(){
     float diffuse = u_k_coefficients.y * max(dot(L_m, N), 0.0);
     float specular = u_k_coefficients.z * pow(max(dot(R_m, V), 0.0), shininess);
 
-
-    //Final intensity
-    attenuation = 10;
+    
     Ip = ambient + attenuation * (diffuse + specular);
 
     v_uv = a_uv;
