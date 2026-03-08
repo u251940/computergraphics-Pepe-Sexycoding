@@ -3,7 +3,7 @@
 #include "framework.h"
 
 class Light {
-
+public:
 	Vector3 position;
 	float intensity;
 

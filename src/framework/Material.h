@@ -13,12 +13,15 @@ struct sLight {
 struct sUniformData {
     Matrix44 model_matrix;
     Matrix44 viewProjectionMatrix;
+    Vector3 camera_pos;
     float ambientLight;
     sLight sceneLight;
 };
 
+
+
 class Material {
-    
+public:
     Shader* shader;
     Texture* texture;
 
@@ -26,16 +29,11 @@ class Material {
     Vector3 kCoefficients;
     float shininess;
 
-    sLight light;
-
-public:
-    sUniformData uniforms;
-
-    // Methods
+    
     Material(Shader* shader, Texture* texture, Vector3 colorComponents, float shininess);
     Material();
 
-    void Enable(const sUniformData& uniformData);
+
+    void Enable(const sUniformData& uniform);
     void Disable();
-    void setLight(Vector3 position, float intensity);
 };

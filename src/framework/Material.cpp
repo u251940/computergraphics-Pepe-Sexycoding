@@ -1,48 +1,49 @@
 #include "Material.h"
+#include "application.h"
 
 
 
 Material::Material(Shader* shader, Texture* texture, Vector3 colorComponents, float shininess) {
-	shader = shader;
-	texture = texture;
-	colorComponents = colorComponents;
-	shininess = shininess;
+	this->shader = shader;
+	this->texture = texture;
+	this->colorComponents = colorComponents;
+	this->shininess = shininess;
 }
 
-void Material::Enable(const sUniformData& uniformData) {
+Material::Material() {
+	this->shader = nullptr;
+	this->texture = nullptr; // ¡Esto evita el crash!
+	this->shininess = 1.0f;
+	this->colorComponents = Vector3(1.0f, 1.0f, 1.0f);
+	this->kCoefficients = Vector3(1.0f, 1.0f, 1.0f);
+}
+
+void Material::Enable(const sUniformData& uniform) {
 	shader->Enable();
 
-	shader->SetMatrix44("u_model", uniformData.model_matrix);
-	shader->SetMatrix44("u_viewprojection", uniformData.viewProjectionMatrix);
 
-	shader->SetVector3("u_light_pos", uniformData.sceneLight.position);
-	shader->SetUniform1("u_light_intensity", uniformData.sceneLight.intensity);
-	shader->SetUniform1("u_ambient_light", uniformData.ambientLight);
+	shader->SetMatrix44("u_model", uniform.model_matrix);
+	shader->SetMatrix44("u_viewprojection", uniform.viewProjectionMatrix);
+	shader->SetVector3("u_camera_pos", uniform.camera_pos);
+
+	shader->SetVector3("u_light_pos", uniform.sceneLight.position);
+	shader->SetUniform1("intensity", uniform.sceneLight.intensity);
+	shader->SetUniform1("ambientLight", uniform.ambientLight);
 
 	//Material information
-	shader->SetVector3("u_color", this->colorComponents);
-	shader->SetUniform1("u_shininess", this->shininess);
+	shader->SetUniform1("shininess", this->shininess);
 	shader->SetVector3("u_k_coefficients", this->kCoefficients);
+	shader->SetVector3("u_color", this->colorComponents);
+
 
 	shader->SetUniform1("u_useTexture", texture != nullptr);
 	if (texture) {
 		shader->SetTexture("u_texture", texture);
 	}
-
 }
 
-Material::Material() {
-	
-}
 
 void Material::Disable() {
 	shader->Disable();
 }
-
-void Material::setLight(Vector3 position, float intensity) {
-	this->light.position = position;
-
-	this->light.intensity = intensity;
-}
-
 

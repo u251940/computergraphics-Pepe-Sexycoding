@@ -16,11 +16,7 @@
 class Entity {
 public:
     Mesh * mesh;
-    Texture * texture;
-    Texture * normal;
     
-    Shader* shader = nullptr;
-
     Matrix44 model_matrix;
 
     bool isFilled;
@@ -39,22 +35,21 @@ public:
 
 
     //Lab5 Attributes
-    Matrix44 modelMatrix;
     Material * material;
     
-    
+    Entity(const char* filenameMesh, Material * mat);
     Entity(const char* filenameMesh);
     Entity(const char* filenameMesh, const char* filenameTexture);
 
-    Entity(const char* filenameMesh, const char* filenameTexture, Material &terial);
 
-    void Render(Image* framebuffer, Camera* camera, const Color& c, FloatImage* zbuffer);
-    void Update(float seconds_elapsed);
+    //void Render(Image* framebuffer, Camera* camera, const Color& c, FloatImage* zbuffer);
+    //void Update(float seconds_elapsed);
 
-    void Update2(Matrix44 m);
+    //void Update2(Matrix44 m);
     void Render(struct sUniformData& uniformData);
-    void Render(Camera * camera);
+    //void Render(Camera * camera);
 
+    void setMaterial(Vector3 colorCompoments, Vector3 kCoefficients, float shininess);
 };
 
 #endif // ENTITY_H

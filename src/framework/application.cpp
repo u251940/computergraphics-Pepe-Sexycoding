@@ -39,9 +39,11 @@ void Application::Init(void)
 
     // Create camera
     camera = new Camera();
-    camera->LookAt(Vector3(0,0,5), Vector3(0,0,0), Vector3(0,1,0));
-    camera->SetPerspective(50.0f, (float)window_width/window_height, 0.1f, 100.0f);
-	//camera->SetOrthographic(-10, 10, -10, 10, 0.2f, 50.0f);
+
+ 
+    camera->LookAt(Vector3(0.0f, 1.5f, 3.0f), Vector3(0.0f, 1.0f, 0.0f), Vector3(0.0f, 1.0f, 0.0f));    
+    camera->SetPerspective(45.0f, (float)window_width / window_height, 0.1f, 10000.0f);
+
     distance_to_target = (camera->eye - camera->center).Length();
     
     mesh = new Mesh();
@@ -63,9 +65,31 @@ void Application::Init(void)
     currentTask = Task::QUAD;
     
     time = 0.0f;
-    
-    entity = new Entity("meshes/anna.obj", "textures/anna_color_specular.tga");
-    entity->shader = Shader::Get("/shaders/raster.vs", "/shaders/raster.fs");
+   
+
+//Material initialization    
+    Material* myMaterial = new Material();
+    myMaterial->shader = Shader::Get("shaders/Lab5/Gouraud.vs", "shaders/Lab5/Gouraud.fs");
+
+    myMaterial->colorComponents = Vector3(1.0f, 0.5f, 0.2f); 
+    myMaterial->kCoefficients = Vector3(0.2f, 0.1f, 0.05f);
+    myMaterial->shininess = 20.0f;
+
+    entity = new Entity("meshes/anna.obj", myMaterial);
+    entity->model_matrix.SetIdentity();
+
+    sLight mainLight;
+    mainLight.position = Vector3(20.0f, 20.0f, 20.0f); 
+
+
+    mainLight.intensity = 20.0f;
+
+    Lights.push_back(mainLight);
+
+
+    Matrix44 makeScale;
+    makeScale.MakeScaleMatrix(4, 4, 4);
+    entity->model_matrix = entity->model_matrix * makeScale;
 }
 
 // Render one frame
@@ -104,7 +128,20 @@ void Application::Render(void)
     if(currentTask == Task::MESH){
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
-        entity->Render(camera);
+        //entity->Render(camera);
+
+        uniforms.viewProjectionMatrix = camera->viewprojection_matrix;
+        uniforms.camera_pos = camera->eye;
+        uniforms.ambientLight = 0.5f;
+
+        if (Lights.size() > 0) {
+            uniforms.sceneLight = Lights[0];
+        }
+
+        if (entity) {
+            entity->Render(uniforms);
+        }
+     
     }
 }
 
@@ -275,6 +312,14 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
 
 
         else break;
+    }
+
+
+    case SDLK_g: {
+        if (currentTask == Task::MESH){
+        entity->material->shader->Get("shaders/Lab5/Gouraud.vs", "shaders/Lab5/Gouraud.fs");
+        }
+        break;
     }
 
     case SDLK_PLUS: {}

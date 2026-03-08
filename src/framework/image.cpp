@@ -129,7 +129,7 @@ void Image::FlipY()
 
 bool Image::LoadPNG(const char* filename, bool flip_y)
 {
-    std::string sfullPath;
+/*    std::string sfullPath;
     std::string fname(filename);
 
     if (!fname.empty() && fname[0] == '/') {
@@ -138,10 +138,11 @@ bool Image::LoadPNG(const char* filename, bool flip_y)
     } else {
         // Relative path, prepend your resource folder
         sfullPath = "../../res/" + fname;
-    }
-    
-	std::ifstream file(sfullPath, std::ios::in | std::ios::binary | std::ios::ate);
+    }*/
+	std::string sfullPath = absResPath(filename);
 
+	std::ifstream file(sfullPath, std::ios::in | std::ios::binary | std::ios::ate);
+    
 	// Get filesize
 	std::streamsize size = 0;
 	if (file.seekg(0, std::ios::end).good()) size = file.tellg();
