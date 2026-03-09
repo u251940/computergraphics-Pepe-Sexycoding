@@ -129,17 +129,7 @@ void Image::FlipY()
 
 bool Image::LoadPNG(const char* filename, bool flip_y)
 {
-    std::string sfullPath;
-    std::string fname(filename);
-
-    if (!fname.empty() && fname[0] == '/') {
-        // Absolute path, use directly
-        sfullPath = fname;
-    } else {
-        // Relative path, prepend your resource folder
-        sfullPath = "../../res/" + fname;
-    }
-    
+    std::string sfullPath = absResPath(filename);
     std::ifstream file(sfullPath, std::ios::in | std::ios::binary | std::ios::ate);
 
     // Get filesize
@@ -147,7 +137,7 @@ bool Image::LoadPNG(const char* filename, bool flip_y)
     if (file.seekg(0, std::ios::end).good()) size = file.tellg();
     if (file.seekg(0, std::ios::beg).good()) size -= file.tellg();
 
-    if (!size){
+    if (!size) {
         std::cerr << "--- Failed to load file: " << sfullPath.c_str() << std::endl;
         return false;
     }
@@ -165,14 +155,14 @@ bool Image::LoadPNG(const char* filename, bool flip_y)
 
     std::vector<unsigned char> out_image;
 
-    if (decodePNG(out_image, width, height, buffer.empty() ? 0 : &buffer[0], (unsigned long)buffer.size(), true) != 0){
+    if (decodePNG(out_image, width, height, buffer.empty() ? 0 : &buffer[0], (unsigned long)buffer.size(), true) != 0) {
         std::cerr << "--- Failed to load file: " << sfullPath.c_str() << std::endl;
         return false;
     }
 
     size_t bufferSize = out_image.size();
     unsigned int originalBytesPerPixel = (unsigned int)bufferSize / (width * height);
-    
+
     // Force 3 channels
     bytes_per_pixel = 3;
 
