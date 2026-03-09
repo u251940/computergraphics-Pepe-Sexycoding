@@ -10,9 +10,9 @@
 #include "particle.h"
 #include "Entity.h"
 #include "shader.h"
+#include "Light.h"
+#include "Material.h"
 
-//including the new Button class
-#include "Button.h"
 
 class Application
 
@@ -37,7 +37,7 @@ public:
 
 	float time;
 
-	//Visualization
+	sUniformData uniforms;
 
 	//Current displayed task
 	enum class Task {
@@ -61,6 +61,14 @@ public:
 
 
 	subTask currentSubTask;
+
+	//Lab5 Attributes
+	std::vector<Entity> Entities;
+	std::vector<sLight> Lights;
+
+	float ambientIntensity;
+
+
 
 	// Input
 	const Uint8* keystate;
@@ -111,6 +119,8 @@ public:
 		SDL_GetWindowSize(window,&w,&h);
 		return Vector2(float(w), float(h));
 	}
+
+
     
 };
 

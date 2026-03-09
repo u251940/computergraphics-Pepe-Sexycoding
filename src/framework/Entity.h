@@ -8,6 +8,7 @@
 #include "image.h"
 #include "rendermodes.h"
 #include "shader.h"
+#include "Material.h"
 
 #ifndef ENTITY_H
 #define ENTITY_H
@@ -15,11 +16,7 @@
 class Entity {
 public:
     Mesh * mesh;
-    Texture * texture;
-    Texture * normal;
     
-    Shader* shader = nullptr;
-
     Matrix44 model_matrix;
 
     bool isFilled;
@@ -35,16 +32,24 @@ public:
     float totalTime = 0;
     Matrix44 base_model_matrix;
     bool baseSaved = false;
-    
-    
-    Entity(const char* filenameMesh);
-    Entity(const char* filenameMesh, const char* filenameTexture, bool Rotation, bool Translation, bool Size);
-    Entity(const char* filenameMesh, const char* filenameTexture);
-    void Render(Image* framebuffer, Camera* camera, const Color& c, FloatImage* zbuffer);
-    void Update(float seconds_elapsed);
 
-    void Update2(Matrix44 m);
-    void Render(Camera* camera);
+
+    //Lab5 Attributes
+    Material * material;
+    
+    Entity(const char* filenameMesh, Material * mat);
+    Entity(const char* filenameMesh);
+    Entity(const char* filenameMesh, const char* filenameTexture);
+
+
+    //void Render(Image* framebuffer, Camera* camera, const Color& c, FloatImage* zbuffer);
+    //void Update(float seconds_elapsed);
+
+    //void Update2(Matrix44 m);
+    void Render(struct sUniformData& uniformData);
+    //void Render(Camera * camera);
+
+    void setMaterial(Vector3 colorCompoments, Vector3 kCoefficients, float shininess);
 };
 
 #endif // ENTITY_H
