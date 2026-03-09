@@ -11,7 +11,7 @@ void main() {
 
     float luminance = dot(color.rgb, vec3(0.299, 0.587, 0.114));
 
-    float blackOrWhite = floor(luminance * 2);
+    float blackOrWhite = floor(luminance * 2.0);
 
     color = vec4(vec3(blackOrWhite) , 1.0);
 
