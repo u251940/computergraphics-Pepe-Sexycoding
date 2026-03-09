@@ -44,10 +44,15 @@ public:
 		QUAD,
 		FORMULAS,
 		FILTERS,
-		TRANSFORMATIONS,
-        MESH
+		TRANSFORMATIONS
 	};
 	Task currentTask;
+    
+    enum class TaskL {
+        LAB4,
+        LAB5
+    };
+    TaskL currentLAB;
 
 	//Current displayed sub task
 	enum class subTask {

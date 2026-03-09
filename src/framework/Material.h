@@ -39,4 +39,7 @@ public:
 
     void Enable(const sUniformData& uniform);
     void Disable();
+    
+    std::vector<std::string> lightUniformNames;
+    std::vector<std::string> lightIntensityNames;
 };

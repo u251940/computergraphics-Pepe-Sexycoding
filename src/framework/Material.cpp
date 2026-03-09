@@ -8,6 +8,13 @@ Material::Material(Shader* shader, Texture* texture, Vector3 colorComponents, fl
 	this->texture = texture;
 	this->colorComponents = colorComponents;
 	this->shininess = shininess;
+    
+    lightUniformNames.resize(MAX_LIGHTS);
+    lightIntensityNames.resize(MAX_LIGHTS);
+    for(int i = 0; i < MAX_LIGHTS; i++) {
+        lightUniformNames[i] = "lights[" + std::to_string(i) + "].position";
+        lightIntensityNames[i] = "lights[" + std::to_string(i) + "].intensity";
+    }
 }
 
 Material::Material() {
@@ -16,6 +23,13 @@ Material::Material() {
 	this->shininess = 1.0f;
 	this->colorComponents = Vector3(1.0f, 1.0f, 1.0f);
 	this->kCoefficients = Vector3(1.0f, 1.0f, 1.0f);
+    
+    lightUniformNames.resize(MAX_LIGHTS);
+    lightIntensityNames.resize(MAX_LIGHTS);
+    for(int i = 0; i < MAX_LIGHTS; i++) {
+        lightUniformNames[i] = "lights[" + std::to_string(i) + "].position";
+        lightIntensityNames[i] = "lights[" + std::to_string(i) + "].intensity";
+    }
 }
 
 void Material::Enable(const sUniformData& uniform) {
@@ -33,12 +47,10 @@ void Material::Enable(const sUniformData& uniform) {
     int n = std::min(uniform.numLights, MAX_LIGHTS);
     
     for(int i = 0; i < n; i++) {
-        std::string posName = "lights[" + std::to_string(i) + "].position";
-        std::string intensityName = "lights[" + std::to_string(i) + "].intensity";
-        shader->SetVector3(posName.c_str(), uniform.lights[i].position);
-        shader->SetUniform1(intensityName.c_str(), uniform.lights[i].intensity);
+        shader->SetVector3(lightUniformNames[i].c_str(), uniform.lights[i].position);
+        shader->SetUniform1(lightIntensityNames[i].c_str(), uniform.lights[i].intensity);
     }
-    
+        
     shader->SetUniform1("numLights", uniform.numLights);
     
     // Texture

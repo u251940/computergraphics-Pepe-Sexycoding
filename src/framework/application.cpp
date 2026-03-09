@@ -99,7 +99,8 @@ void Application::Init(void)
     light3.position = Vector3(0.0f, 8.0f, -10.0f);
     light3.intensity = 4000.0f;
     Lights.push_back(light3);
-
+    
+    uniforms.numLights = std::min((int)Lights.size(), MAX_LIGHTS);
 
     Matrix44 makeScale;
     makeScale.MakeScaleMatrix(4, 4, 4);
@@ -109,7 +110,7 @@ void Application::Init(void)
 // Render one frame
 void Application::Render(void)
 {
-  if(currentTask != Task::MESH){
+  if(currentLAB != TaskL::LAB5){
         shader->Enable();
         shader->SetVector2("resolution", Vector2(window_width, window_height));
         glDisable(GL_DEPTH_TEST);
@@ -139,7 +140,7 @@ void Application::Render(void)
     }  
 
     //Filters    
-    if(currentTask == Task::MESH){
+    if(currentLAB == TaskL::LAB5){
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
         glEnable(GL_BLEND);
@@ -150,7 +151,7 @@ void Application::Render(void)
         uniforms.camera_pos = camera->eye;
         uniforms.ambientLight = 0.5f;
 
-        uniforms.numLights = std::min((int)Lights.size(), MAX_LIGHTS);
+        
 
         for (int i = 0; i < uniforms.numLights; i++) {
             uniforms.lights[i] = Lights[i];
@@ -179,13 +180,13 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
 
      //---Task and subtask interactivity---
     case SDLK_l: {
-        if (currentTask == Task::MESH) {
-            currentTask = Task::FORMULAS;
+        if (currentLAB == TaskL::LAB5) {
+            currentLAB = TaskL::LAB4;
             break;
         }
         
         else {
-            currentTask = Task::MESH;
+            currentLAB = TaskL::LAB5;
             break;
         }
     }
@@ -334,13 +335,13 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
 
 
     case SDLK_g: {
-        if (currentTask == Task::MESH)
+        if (currentLAB == TaskL::LAB5)
             entity->material->shader = Shader::Get("shaders/Lab5/Gouraud.vs", "shaders/Lab5/Gouraud.fs");
         break;
     }
 
     case SDLK_p: {
-        if (currentTask == Task::MESH)
+        if (currentLAB == TaskL::LAB5)
             entity->material->shader = Shader::Get("shaders/Lab5/Phong.vs", "shaders/Lab5/Phong.fs");
         break;
     }
@@ -352,34 +353,58 @@ void Application::OnKeyPressed(SDL_KeyboardEvent event)
 
 
     case SDLK_1: {
-        if (currentTask == Task::QUAD) break;
-        currentTask = Task::QUAD;
-        shader = Shader::Get("/shaders/quad.vs", "/shaders/quad.fs");
+        
+        
+        if(currentLAB == TaskL::LAB5){
+            uniforms.numLights = 1;
+        }
+        
+        else{
+            if (currentTask == Task::QUAD) break;
+            currentTask = Task::QUAD;
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/quad.fs");
+        }
+        
         break;
     }
 
 
     case SDLK_2: {
-        if (currentTask == Task::FORMULAS) break;
+        
+        if(currentLAB == TaskL::LAB5){
+            uniforms.numLights = 2;
+        }
+        
+        else{
+            if (currentTask == Task::FORMULAS) break;
 
-        currentTask = Task::FORMULAS;
-        shader = Shader::Get("/shaders/quad.vs", "/shaders/ColorGradient.fs");
+            currentTask = Task::FORMULAS;
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/ColorGradient.fs");
+        }
         break;
     }
 
     case SDLK_3: {
-        if (currentTask == Task::FILTERS) break;
-        currentTask = Task::FILTERS;
-        shader = Shader::Get("/shaders/quad.vs", "/shaders/BlackWhite.fs");
+        
+        if(currentLAB == TaskL::LAB5){
+            uniforms.numLights = 3;
+        }
+        else{
+            if (currentTask == Task::FILTERS) break;
+            currentTask = Task::FILTERS;
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/BlackWhite.fs");
 
+        }
         break;
     }
 
     case SDLK_4: {
-        if (currentTask == Task::TRANSFORMATIONS) break;
-        currentTask = Task::TRANSFORMATIONS;
-        shader = Shader::Get("/shaders/quad.vs", "/shaders/quad.fs");
+        if(currentLAB == TaskL::LAB4){
+            if (currentTask == Task::TRANSFORMATIONS) break;
+            currentTask = Task::TRANSFORMATIONS;
+            shader = Shader::Get("/shaders/quad.vs", "/shaders/quad.fs");
 
+        }
         break;
     }
     }
