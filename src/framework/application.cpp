@@ -70,6 +70,11 @@ void Application::Init(void)
 //Material initialization    
     Material* myMaterial = new Material();
     myMaterial->shader = Shader::Get("shaders/Lab5/Phong.vs", "shaders/Lab5/Phong.fs");
+    myMaterial->texture = Texture::Get("textures/anna_color_specular.tga");
+    if(!myMaterial->texture){
+        std::cout << "ERROR: Texture failed to load!" << std::endl;
+        return; // Stop, do not continue
+    }
 
     myMaterial->colorComponents = Vector3(1.0f, 0.4f, 0.32f); 
     myMaterial->kCoefficients = Vector3(0.2f, 0.1f, 0.12f);

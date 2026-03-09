@@ -27,8 +27,7 @@ Entity::Entity(const char* filenameMesh, Material * mat) {
     mesh->LoadOBJ(filenameMesh);
     model_matrix.SetIdentity();
     isFilled = false;
-
-        this->material = mat;
+    this->material = mat;
 };
 
 void Entity::Render(struct sUniformData& uniformData){

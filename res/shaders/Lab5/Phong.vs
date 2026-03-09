@@ -13,8 +13,14 @@ void main() {
     vec4 world_pos_4 = u_model * vec4(a_vertex, 1.0);
 
     v_world_pos = world_pos_4.xyz;
+    
+    mat3 normalMatrix = mat3(
+        u_model[0].xyz,
+        u_model[1].xyz,
+        u_model[2].xyz
+    );
 
-    v_normal = normalize(mat3(u_model) * gl_Normal);
+    v_normal = normalize(normalMatrix * gl_Normal);
 
     v_uv = a_uv;
 

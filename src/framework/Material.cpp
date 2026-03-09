@@ -36,7 +36,7 @@ void Material::Enable(const sUniformData& uniform) {
 	shader->SetVector3("u_color", this->colorComponents);
 
 
-	shader->SetUniform1("u_useTexture", texture != nullptr);
+	shader->SetUniform1("u_useTexture", true);
 	if (texture) {
 		shader->SetTexture("u_texture", texture);
 	}

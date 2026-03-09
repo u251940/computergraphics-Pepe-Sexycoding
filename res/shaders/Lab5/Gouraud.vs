@@ -28,7 +28,12 @@ void main(){
     vec3 world_pos = world_pos_4.xyz;
 
     //Transform the normal to world space
-    vec3 N = normalize(mat3(u_model) * gl_Normal);
+    mat3 normalMatrix = mat3(
+        u_model[0].xyz,
+        u_model[1].xyz,
+        u_model[2].xyz
+    );
+    vec3 N = normalize(normalMatrix * gl_Normal);
 
 
     //Calculate vector for lighting
