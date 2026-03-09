@@ -10,12 +10,15 @@ struct sLight {
     float intensity;
 };
 
+#define MAX_LIGHTS 8
+
 struct sUniformData {
     Matrix44 model_matrix;
     Matrix44 viewProjectionMatrix;
     Vector3 camera_pos;
     float ambientLight;
-    sLight sceneLight;
+    sLight lights[MAX_LIGHTS];
+    int numLights;
 };
 
 

@@ -19,27 +19,33 @@ Material::Material() {
 }
 
 void Material::Enable(const sUniformData& uniform) {
-	shader->Enable();
-
-
-	shader->SetMatrix44("u_model", uniform.model_matrix);
-	shader->SetMatrix44("u_viewprojection", uniform.viewProjectionMatrix);
-	shader->SetVector3("u_camera_pos", uniform.camera_pos);
-
-	shader->SetVector3("u_light_pos", uniform.sceneLight.position);
-	shader->SetUniform1("intensity", uniform.sceneLight.intensity);
-	shader->SetUniform1("ambientLight", uniform.ambientLight);
-
-	//Material information
-	shader->SetUniform1("shininess", this->shininess);
-	shader->SetVector3("u_k_coefficients", this->kCoefficients);
-	shader->SetVector3("u_color", this->colorComponents);
-
-
-	shader->SetUniform1("u_useTexture", true);
-	if (texture) {
-		shader->SetTexture("u_texture", texture);
-	}
+    shader->Enable();
+    
+    shader->SetMatrix44("u_model", uniform.model_matrix);
+    shader->SetMatrix44("u_viewprojection", uniform.viewProjectionMatrix);
+    shader->SetVector3("u_camera_pos", uniform.camera_pos);
+    shader->SetUniform1("ambientLight", uniform.ambientLight);
+    shader->SetUniform1("shininess", this->shininess);
+    shader->SetVector3("u_k_coefficients", this->kCoefficients);
+    shader->SetVector3("u_color", this->colorComponents);
+    
+    // Pass array of lights
+    int n = std::min(uniform.numLights, MAX_LIGHTS);
+    
+    for(int i = 0; i < n; i++) {
+        std::string posName = "lights[" + std::to_string(i) + "].position";
+        std::string intensityName = "lights[" + std::to_string(i) + "].intensity";
+        shader->SetVector3(posName.c_str(), uniform.lights[i].position);
+        shader->SetUniform1(intensityName.c_str(), uniform.lights[i].intensity);
+    }
+    
+    shader->SetUniform1("numLights", uniform.numLights);
+    
+    // Texture
+    shader->SetUniform1("u_useTexture", texture != nullptr);
+    if(texture) {
+        shader->SetTexture("u_texture", texture);
+    }
 }
 
 

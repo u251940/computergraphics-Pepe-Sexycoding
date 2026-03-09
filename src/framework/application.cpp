@@ -83,13 +83,22 @@ void Application::Init(void)
     entity = new Entity("meshes/anna.obj", myMaterial);
     entity->model_matrix.SetIdentity();
 
-    sLight mainLight;
-    mainLight.position = Vector3(15.0f, 15.0f, 15.0f); 
+    Lights.clear();
 
+    sLight light1;
+    light1.position = Vector3(15.0f, 15.0f, 15.0f);
+    light1.intensity = 5000.0f;
+    Lights.push_back(light1);
 
-    mainLight.intensity = 5000.0f;
+    sLight light2;
+    light2.position = Vector3(-10.0f, 12.0f, 5.0f);
+    light2.intensity = 3000.0f;
+    Lights.push_back(light2);
 
-    Lights.push_back(mainLight);
+    sLight light3;
+    light3.position = Vector3(0.0f, 8.0f, -10.0f);
+    light3.intensity = 4000.0f;
+    Lights.push_back(light3);
 
 
     Matrix44 makeScale;
@@ -133,14 +142,18 @@ void Application::Render(void)
     if(currentTask == Task::MESH){
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         //entity->Render(camera);
 
         uniforms.viewProjectionMatrix = camera->viewprojection_matrix;
         uniforms.camera_pos = camera->eye;
         uniforms.ambientLight = 0.5f;
 
-        if (Lights.size() > 0) {
-            uniforms.sceneLight = Lights[0];
+        uniforms.numLights = std::min((int)Lights.size(), MAX_LIGHTS);
+
+        for (int i = 0; i < uniforms.numLights; i++) {
+            uniforms.lights[i] = Lights[i];
         }
 
         if (entity) {
