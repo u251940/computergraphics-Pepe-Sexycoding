@@ -10,8 +10,9 @@ void main(){
     
     vec3 baseColor = u_color;
 
-    if(u_useTexture)
+    if(u_useTexture){
         baseColor = texture2D(u_texture, v_uv).rgb;
+    }
 
     gl_FragColor = vec4(baseColor * Ip, 1.0);
 }

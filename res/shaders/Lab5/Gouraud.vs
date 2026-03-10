@@ -1,7 +1,6 @@
 // --- ATTRIBUTES (Data unique to each vertex) ---
 attribute vec3 a_vertex;
 attribute vec3 a_normal;
-attribute vec2 a_uv;
 
 // --- UNIFORMS (Global data from the CPU) ---
 uniform mat4 u_model;
@@ -58,7 +57,7 @@ void main(){
     
     Ip = ambient + attenuation * (diffuse + specular);
 
-    v_uv = a_uv;
+    v_uv = gl_MultiTexCoord0.xy;
     gl_Position = u_viewprojection * world_pos_4;
 
 }
