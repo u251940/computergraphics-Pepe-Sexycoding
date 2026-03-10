@@ -105,6 +105,9 @@ void Application::Init(void)
     Matrix44 makeScale;
     makeScale.MakeScaleMatrix(4, 4, 4);
     entity->model_matrix = entity->model_matrix * makeScale;
+
+    //Initializing currentLAB
+    currentLAB = TaskL::LAB4;
 }
 
 // Render one frame
